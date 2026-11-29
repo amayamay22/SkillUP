@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:svc="using:SkillUp.Services"
+             x:Class="SkillUp.Views.CatalogView"
+             x:DataType="vm:CatalogViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="16">
+
+            <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
+
+            <!-- Фильтр по предмету -->
+            <ComboBox ItemsSource="{Binding Subjects}"
+                      SelectedItem="{Binding SelectedSubject, Mode=TwoWay}"
+                      DisplayMemberBinding="{Binding Name}"
+                      HorizontalAlignment="Left" MinWidth="220" />
+
+            <!-- Карточки курсов -->
+            <ItemsControl ItemsSource="{Binding Courses}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="12" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="svc:CourseListItem">
+                        <Border Classes="card" Margin="0">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                                <!-- Заголовок -->
+                                <TextBlock Grid.Column="0" Grid.Row="0" Text="{Binding Course.Title}"
+                                           FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <!-- Бейдж записи -->
+                                <Border Grid.Column="1" Grid.Row="0" Background="{DynamicResource AccentSoft}"
+                                        CornerRadius="8" Padding="10,4" VerticalAlignment="Top"
+                                        IsVisible="{Binding IsEnrolled}">
+                                    <TextBlock Text="Вы записаны" FontSize="11" Foreground="{DynamicResource Accent}" />
+                                </Border>
+
+                                <!-- Предмет + класс + тема -->
+                                <StackPanel Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"
+                                            Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                                    <TextBlock Text="{Binding SubjectName}" FontSize="12"
+                                               Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                                    <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
+                                    <TextBlock Text="{Binding GradeLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                                    <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
+                                    <TextBlock Text="{Binding Course.Topic}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                                </StackPanel>
+
+                                <!-- Описание -->
+                                <TextBlock Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="2"
+                                           Text="{Binding Course.Description}" FontSize="13"
+                                           Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+                                <!-- Действия -->
+                                <StackPanel Grid.Column="1" Grid.Row="3" Orientation="Horizontal" Spacing="8"
+                                            Margin="0,14,0,0" HorizontalAlignment="Right">
+                                    <Button Content="Открыть курс"
+                                            Command="{Binding $parent[ItemsControl].DataContext.OpenCourseCommand}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Classes="accent" Content="Записаться"
+                                            Command="{Binding $parent[ItemsControl].DataContext.EnrollCommand}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Сообщение -->
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

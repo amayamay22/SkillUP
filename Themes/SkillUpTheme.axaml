@@ -1,0 +1,178 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ============ SKILLUP Design Tokens (Dark + Blue/Violet accent) ============ -->
+    <Styles.Resources>
+
+        <!-- Surfaces -->
+        <SolidColorBrush x:Key="AppBackground" Color="#0F1115" />
+        <SolidColorBrush x:Key="Surface" Color="#171A21" />
+        <SolidColorBrush x:Key="SurfaceAlt" Color="#1E222B" />
+        <SolidColorBrush x:Key="Card" Color="#1E222B" />
+        <SolidColorBrush x:Key="CardHover" Color="#262B36" />
+        <SolidColorBrush x:Key="Border" Color="#2A2F3A" />
+        <SolidColorBrush x:Key="Divider" Color="#242934" />
+
+        <!-- Text -->
+        <SolidColorBrush x:Key="TextPrimary" Color="#F5F7FA" />
+        <SolidColorBrush x:Key="TextSecondary" Color="#9AA4B2" />
+        <SolidColorBrush x:Key="TextMuted" Color="#6B7280" />
+        <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFF" />
+
+        <!-- Accent (blue-violet) -->
+        <SolidColorBrush x:Key="Accent" Color="#6366F1" />
+        <SolidColorBrush x:Key="AccentHover" Color="#7C7CF5" />
+        <SolidColorBrush x:Key="AccentPressed" Color="#4F4FD9" />
+        <SolidColorBrush x:Key="AccentSoft" Color="#6366F126" />
+        <SolidColorBrush x:Key="Accent2" Color="#8B5CF6" />
+
+        <!-- Semantic -->
+        <SolidColorBrush x:Key="Success" Color="#22C55E" />
+        <SolidColorBrush x:Key="Warning" Color="#F59E0B" />
+        <SolidColorBrush x:Key="Danger" Color="#EF4444" />
+        <SolidColorBrush x:Key="Info" Color="#3B82F6" />
+
+    </Styles.Resources>
+
+    <!-- ============ Base ============ -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource AppBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="Inter,Segoe UI,Arial" />
+    </Style>
+
+    <Style Selector="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+
+    <!-- ============ Card ============ -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
+
+    <!-- ============ Buttons ============ -->
+    <Style Selector="Button">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="Button.accent">
+        <Setter Property="Background" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="Button.accent:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+    </Style>
+
+    <Style Selector="Button.accent:pressed">
+        <Setter Property="Background" Value="{DynamicResource AccentPressed}" />
+    </Style>
+
+    <Style Selector="Button.ghost">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- ============ Inputs ============ -->
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12,9" />
+    </Style>
+
+    <!-- ============ Progress ============ -->
+    <Style Selector="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <!-- ============ Navigation ============ -->
+    <Style Selector="ListBox.nav">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="ListBox.nav ListBoxItem">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+    </Style>
+
+    <Style Selector="ListBox.nav ListBoxItem:pointerover">
+        <Setter Property="Background" Value="{DynamicResource CardHover}" />
+    </Style>
+
+    <Style Selector="ListBox.nav ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+
+    <!-- ============ Smooth animations ============ -->
+
+    <!-- Buttons: smooth color transitions + hover lift -->
+    <Style Selector="Button">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button:pointerover">
+        <Setter Property="Opacity" Value="0.92" />
+    </Style>
+
+    <!-- Navigation items: smooth selection/hover -->
+    <Style Selector="ListBox.nav ListBoxItem">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.18" />
+                <BrushTransition Property="Foreground" Duration="0:0:0.18" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <!-- Cards: smooth hover + border highlight -->
+    <Style Selector="Border.card">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
+                <BrushTransition Property="Background" Duration="0:0:0.18" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <Style Selector="Border.card:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- Inputs: smooth focus border -->
+    <Style Selector="TextBox">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+</Styles>

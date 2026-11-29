@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SkillUp.ViewModels"
+             x:Class="SkillUp.Views.CourseDetailView"
+             x:DataType="vm:CourseDetailViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <!-- Шапка курса -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding SubjectName}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                        <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
+                        <TextBlock Text="{Binding GradeLabel}" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
+                        <TextBlock Text="{Binding Topic}" Foreground="{DynamicResource TextSecondary}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+
+                    <!-- Прогресс -->
+                    <StackPanel Spacing="6" Margin="0,8,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Прогресс курса" Foreground="{DynamicResource TextSecondary}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ProgressPercent, StringFormat={}{0}%}" Foreground="{DynamicResource Accent}" />
+                        </Grid>
+                        <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" />
+                    </StackPanel>
+
+                    <Button Classes="accent" Content="Записаться на курс" Command="{Binding EnrollCommand}"
+                            HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    <TextBlock Text="✓ Вы записаны на курс" Foreground="{DynamicResource Success}" IsVisible="{Binding IsEnrolled}" />
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Уроки -->
+            <TextBlock Text="Уроки" FontSize="18" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Lessons}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Classes="card">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Content}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

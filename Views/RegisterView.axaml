@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SkillUp.ViewModels"
+             x:Class="SkillUp.Views.RegisterView"
+             x:DataType="vm:RegisterViewModel">
+    <Grid Background="{DynamicResource AppBackground}">
+        <Border Classes="card" Width="380" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Spacing="14">
+                <TextBlock Text="SKILLUP" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Accent}" />
+                <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="SemiBold" />
+                <TextBox Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Имя" />
+                <TextBox Text="{Binding Email, Mode=TwoWay}" PlaceholderText="Email" />
+                <TextBox Text="{Binding Password, Mode=TwoWay}" PlaceholderText="Пароль" PasswordChar="●" />
+                <TextBox Text="{Binding ConfirmPassword, Mode=TwoWay}" PlaceholderText="Повторите пароль" PasswordChar="●" />
+                <CheckBox Content="Я преподаватель" IsChecked="{Binding IsTeacher, Mode=TwoWay}" />
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+                <Button Classes="accent" Content="Создать аккаунт" Command="{Binding RegisterCommand}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

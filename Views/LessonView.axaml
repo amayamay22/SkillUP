@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SkillUp.ViewModels"
+             x:Class="SkillUp.Views.LessonView"
+             x:DataType="vm:LessonViewModel">
+    <Grid Margin="28">
+        <Border Classes="card" VerticalAlignment="Top">
+            <StackPanel Spacing="6">
+                <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="Скоро здесь появится материал урока." Foreground="{DynamicResource TextSecondary}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
