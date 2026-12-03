@@ -22,14 +22,30 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _pageTitle = "Главная";
 
+    // ---- Настройки (этап: тема/текст/др.) ----
+    [ObservableProperty] private double _fontScale = 1.0;
+    [ObservableProperty] private bool _showSidebar = true;
+    [ObservableProperty] private bool _reduceMotion;
+    [ObservableProperty] private string _sidebarGridColumns = "240,*";
+
     [ObservableProperty]
     private bool _isAuthenticated;
 
     public string LoginButtonText => IsAuthenticated ? "Выйти" : "Войти";
 
+    /// <summary>Размер текста окна (базовый 14 * FontScale).</summary>
+    public double FontSize => 14.0 * FontScale;
+
+    /// <summary>Длительность перехода между страницами (0 если ReduceMotion).</summary>
+    public TimeSpan PageTransitionDuration => ReduceMotion ? TimeSpan.Zero : TimeSpan.FromMilliseconds(250);
+
+    partial void OnFontScaleChanged(double value) => OnPropertyChanged(nameof(FontSize));
+    partial void OnShowSidebarChanged(bool value) => SidebarGridColumns = value ? "240,*" : "0,*";
+    partial void OnReduceMotionChanged(bool value) => OnPropertyChanged(nameof(PageTransitionDuration));
+
     // Страницы, доступные вне бокового меню (открываются из контента).
     public CourseDetailViewModel CourseDetail => NavigationService.Instance.CourseDetail;
-    public LessonViewModel Lesson { get; } = new();
+    public LessonViewModel Lesson => NavigationService.Instance.Lesson;
 
     public MainViewModel()
     {
@@ -43,6 +59,8 @@ public partial class MainViewModel : ViewModelBase
             new("Результаты", "\u25F4", new TestResultsViewModel()),   // chart
             new("Достижения", "\u2605", new AchievementsViewModel()),  // star
             new("Профиль", "\u263A", new ProfileViewModel()),          // user
+            new("Повторение", "\u21BB", new ReviewViewModel()),       // spaced repetition
+            new("Настройки", "\u2699", new SettingsViewModel()),      // settings
             new("Преподаватель", "\u270E", new TeacherDashboardViewModel()), // teacher
         };
 
@@ -55,6 +73,14 @@ public partial class MainViewModel : ViewModelBase
 
         // Единая навигация из любого места (например, «Открыть курс» из каталога).
         NavigationService.Instance.NavigateRequested += OnNavigateRequested;
+
+        // Настройки темы/текста/др.
+        var settings = SettingsService.Instance;
+        _fontScale = settings.Settings.FontScale;
+        _showSidebar = settings.Settings.ShowSidebar;
+        _reduceMotion = settings.Settings.ReduceMotion;
+        _sidebarGridColumns = settings.Settings.ShowSidebar ? "240,*" : "0,*";
+        settings.Changed += OnSettingsChanged;
     }
 
     private void OnNavigateRequested(ViewModelBase page, string title)
@@ -64,6 +90,14 @@ public partial class MainViewModel : ViewModelBase
     }
 
     partial void OnIsAuthenticatedChanged(bool value) => OnPropertyChanged(nameof(LoginButtonText));
+
+    private void OnSettingsChanged()
+    {
+        var s = SettingsService.Instance.Settings;
+        FontScale = s.FontScale;
+        ShowSidebar = s.ShowSidebar;
+        ReduceMotion = s.ReduceMotion;
+    }
 
     private void OnAuthChanged()
     {
@@ -85,6 +119,21 @@ public partial class MainViewModel : ViewModelBase
 
         CurrentPage = value.Page;
         PageTitle = value.Title;
+
+        // При возврате на страницу перечитываем данные из БД.
+        // Этап 4.4 — главная; Этап 4.5 — «Моё обучение» + профиль.
+        switch (value.Page)
+        {
+            case DashboardViewModel dashboard: dashboard.Load(); break;
+            case MyLearningViewModel myLearning: myLearning.Load(); break;
+            case ProfileViewModel profile: profile.Load(); break;
+            case SubjectsViewModel subjects: subjects.Load(); break;
+            case TestsViewModel tests: tests.Load(); break;
+            case TestResultsViewModel results: results.Load(); break;
+            case AchievementsViewModel achievements: achievements.Load(); break;
+            case ReviewViewModel review: review.Load(); break;
+            case TeacherDashboardViewModel teacher: teacher.Load(); break;
+        }
     }
 
     /// <summary>
@@ -109,5 +158,13 @@ public partial class MainViewModel : ViewModelBase
 
         SelectedNav = null;
         NavigateTo(new LoginViewModel(), "Авторизация");
+    }
+
+    /// <summary>Открыть страницу регистрации.</summary>
+    [RelayCommand]
+    private void OpenRegister()
+    {
+        SelectedNav = null;
+        NavigationService.Instance.OpenRegister();
     }
 }

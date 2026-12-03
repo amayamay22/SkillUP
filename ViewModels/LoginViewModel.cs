@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkillUp.Services;
+// для навигации
 
 namespace SkillUp.ViewModels;
 
@@ -28,4 +29,8 @@ public partial class LoginViewModel : ViewModelBase
             Password = string.Empty;
         }
     }
+
+    /// <summary>Перейти на страницу регистрации.</summary>
+    [RelayCommand]
+    private void OpenRegister() => NavigationService.Instance.OpenRegister();
 }

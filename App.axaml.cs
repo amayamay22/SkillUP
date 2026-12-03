@@ -19,6 +19,9 @@ public partial class App : Application
         // Этап 2: инициализация SQLite-базы (схема + демо-данные).
         DatabaseService.Instance.Initialize();
 
+        // Настройки: применить тему/акцент из settings.json.
+        SettingsService.Instance.Apply();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow

@@ -23,4 +23,26 @@ public sealed class NavigationService
     }
 
     public CourseDetailViewModel CourseDetail { get; } = new();
+
+    // Страница урока (открывается из контента, не в боковом меню).
+    public LessonViewModel Lesson { get; } = new();
+
+    /// <summary>Открыть урок по Id.</summary>
+    public void OpenLesson(int lessonId)
+    {
+        Lesson.Load(lessonId);
+        Request(Lesson, "Просмотр урока");
+    }
+
+    /// <summary>Открыть страницу регистрации.</summary>
+    public void OpenRegister()
+    {
+        Request(new RegisterViewModel(), "Регистрация");
+    }
+
+    /// <summary>Открыть страницу авторизации.</summary>
+    public void OpenLogin()
+    {
+        Request(new LoginViewModel(), "Авторизация");
+    }
 }

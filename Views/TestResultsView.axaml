@@ -1,14 +1,77 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:svc="using:SkillUp.Services"
              x:Class="SkillUp.Views.TestResultsView"
-             x:DataType="vm:TestResultsViewModel">
-    <Grid Margin="28">
-        <Border Classes="card" VerticalAlignment="Top">
-            <StackPanel Spacing="6">
-                <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Скоро здесь появится история тестирования и баллы." Foreground="{DynamicResource TextSecondary}" />
-            </StackPanel>
-        </Border>
-    </Grid>
+             x:DataType="vm:TestResultsViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center"
+                        Command="{Binding RefreshCommand}" IsVisible="{Binding IsAuthenticated}" />
+            </Grid>
+
+            <!-- Не авторизован -->
+            <Border Classes="card" IsVisible="{Binding !IsAuthenticated}">
+                <TextBlock Text="Войдите в аккаунт, чтобы видеть результаты тестирования."
+                           Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+
+            <!-- Сводка -->
+            <UniformGrid Rows="1" Columns="4" IsVisible="{Binding IsAuthenticated}">
+                <Border Classes="card" Margin="0,0,12,0">
+                    <StackPanel Spacing="4"><TextBlock Text="Попыток" Foreground="{DynamicResource TextSecondary}"/><TextBlock Text="{Binding Attempts}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource Accent}"/></StackPanel>
+                </Border>
+                <Border Classes="card" Margin="6,0">
+                    <StackPanel Spacing="4"><TextBlock Text="Средний %" Foreground="{DynamicResource TextSecondary}"/><TextBlock Text="{Binding AveragePercent, StringFormat={}{0:0}%}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource Accent}"/></StackPanel>
+                </Border>
+                <Border Classes="card" Margin="6,0">
+                    <StackPanel Spacing="4"><TextBlock Text="Пройдено" Foreground="{DynamicResource TextSecondary}"/><TextBlock Text="{Binding Passed}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource Accent}"/></StackPanel>
+                </Border>
+                <Border Classes="card" Margin="12,0,0,0">
+                    <StackPanel Spacing="4"><TextBlock Text="Лучший %" Foreground="{DynamicResource TextSecondary}"/><TextBlock Text="{Binding BestPercent, StringFormat={}{0:0}%}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource Accent}"/></StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Пустое состояние -->
+            <Border Classes="card" IsVisible="{Binding IsEmpty}">
+                <TextBlock Text="Пока нет ни одной попытки. Пройдите тест — результат появится здесь."
+                           Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+
+            <!-- История -->
+            <ItemsControl ItemsSource="{Binding Results}" IsVisible="{Binding HasResults}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="svc:TestResultListItem">
+                        <Border Classes="card">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{Binding TestTitle}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource Accent}" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" CornerRadius="999" Padding="10,4" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding Result.Percent, StringFormat={}{0:0}%}" FontWeight="Bold" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Foreground="{DynamicResource TextSecondary}"
+                                           Text="{Binding Result.Score, StringFormat={}{0} балл(ов)}" />
+                                <TextBlock Foreground="{DynamicResource TextMuted}"
+                                           Text="{Binding Result.TakenAt, StringFormat={}{0:dd.MM.yyyy HH:mm}}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

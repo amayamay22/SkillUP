@@ -64,6 +64,52 @@ public sealed class UserRepository
         return GetById((int)id)!;
     }
 
+    /// <summary>Проверить, что email занят ДРУГИМ пользователем.</summary>
+    public bool EmailExistsForOther(string email, int id)
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM Users WHERE Email = $e AND Id <> $id";
+        cmd.Parameters.AddWithValue("$e", NormalizeEmail(email));
+        cmd.Parameters.AddWithValue("$id", id);
+        return (long)cmd.ExecuteScalar()! > 0;
+    }
+
+    /// <summary>Обновить email. Схему не меняет.</summary>
+    public void UpdateEmail(int id, string email)
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE Users SET Email = $e WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$e", NormalizeEmail(email));
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Обновить хеш+соль пароля. Схему не меняет.</summary>
+    public void UpdatePassword(int id, string passwordHash, string passwordSalt)
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE Users SET PasswordHash = $h, PasswordSalt = $s WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$h", passwordHash);
+        cmd.Parameters.AddWithValue("$s", passwordSalt);
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Обновить редактируемые поля профиля (имя + класс). Схему не меняет.</summary>
+    public void UpdateProfile(int id, string name, int? grade)
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE Users SET Name = $n, Grade = $g WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$n", name);
+        cmd.Parameters.AddWithValue("$g", (object?)grade ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
+    }
+
     private static User Map(SqliteDataReader r) => new()
     {
         Id = r.GetInt32(r.GetOrdinal("Id")),

@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SkillUp.ViewModels"
+             x:Class="SkillUp.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+
+            <!-- ===== Тема ===== -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Тема" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="Переключение тёмной/светлой/системной темы." Foreground="{DynamicResource TextSecondary}" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="Тёмная" Command="{Binding DarkThemeCommand}" />
+                        <Button Content="Светлая" Command="{Binding LightThemeCommand}" />
+                        <Button Content="Системная" Command="{Binding SystemThemeCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding ThemeMode, StringFormat={}Текущая: {0}}" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Размер текста ===== -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Размер текста" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="{Binding FontScaleLabel}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="−" Command="{Binding FontSmallerCommand}" />
+                        <Button Content="+" Command="{Binding FontBiggerCommand}" />
+                        <Button Content="100%" Command="{Binding FontResetCommand}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="90%" Command="{Binding SetFontScaleCommand}" CommandParameter="0.9" />
+                        <Button Content="110%" Command="{Binding SetFontScaleCommand}" CommandParameter="1.15" />
+                        <Button Content="130%" Command="{Binding SetFontScaleCommand}" CommandParameter="1.3" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Другие функции ===== -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Интерфейс" FontSize="18" FontWeight="SemiBold" />
+
+                    <CheckBox Content="Показывать боковую панель"
+                              IsChecked="{Binding ShowSidebar, Mode=TwoWay}"
+                              IsEnabled="False" />
+                    <Button Content="Скрыть/показать боковую панель" Command="{Binding ToggleSidebarCommand}" HorizontalAlignment="Left" />
+
+                    <Button Content="Уменьшить анимации" Command="{Binding ToggleReduceMotionCommand}" HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding ReduceMotion, StringFormat={}Анимации: {0}}" Foreground="{DynamicResource TextMuted}" />
+
+                    <!-- Акцент -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Акцентный цвет (hex, напр. #6366F1)" Foreground="{DynamicResource TextSecondary}" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBox Text="{Binding AccentColor, Mode=TwoWay}" PlaceholderText="#6366F1" Width="160" />
+                            <Button Content="Применить" Command="{Binding SetAccentCommand}" CommandParameter="{Binding AccentColor}" />
+                            <Button Content="Сбросить" Command="{Binding ResetAccentCommand}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Синий" Command="{Binding SetAccentCommand}" CommandParameter="#6366F1" />
+                            <Button Content="Фиолетовый" Command="{Binding SetAccentCommand}" CommandParameter="#8B5CF6" />
+                            <Button Content="Бирюзовый" Command="{Binding SetAccentCommand}" CommandParameter="#14B8A6" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Button Content="Сбросить настройки" Command="{Binding ResetAllCommand}" HorizontalAlignment="Left" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

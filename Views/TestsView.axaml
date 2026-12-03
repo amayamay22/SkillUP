@@ -1,14 +1,57 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:svc="using:SkillUp.Services"
              x:Class="SkillUp.Views.TestsView"
-             x:DataType="vm:TestsViewModel">
-    <Grid Margin="28">
-        <Border Classes="card" VerticalAlignment="Top">
-            <StackPanel Spacing="6">
-                <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Скоро здесь появятся тесты и задания." Foreground="{DynamicResource TextSecondary}" />
-            </StackPanel>
-        </Border>
-    </Grid>
+             x:DataType="vm:TestsViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center"
+                        Command="{Binding RefreshCommand}" />
+            </Grid>
+
+            <!-- Пустое состояние -->
+            <Border Classes="card" IsVisible="{Binding IsEmpty}">
+                <TextBlock Text="Тестов пока нет." Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Tests}" x:Name="TestsList" IsVisible="{Binding HasTests}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="svc:TestListItem">
+                        <Border Classes="card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{Binding Test.Title}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Test.Description}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2,0,0">
+                                        <TextBlock Text="{Binding QuestionCount, StringFormat={}{0} вопр.}" Foreground="{DynamicResource TextMuted}" />
+                                        <TextBlock Text="{Binding Test.PassingScore, StringFormat={}порог {0}%}" Foreground="{DynamicResource TextMuted}" />
+                                        <TextBlock Text="{Binding Attempts, StringFormat={}попыток: {0}}" Foreground="{DynamicResource TextMuted}" />
+                                        <TextBlock Text="{Binding BestPercent, StringFormat={}лучший {0:0}%}" Foreground="{DynamicResource Success}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Test.TimeLimitMinutes, StringFormat={}лимит: {0} мин}"
+                                               Foreground="{DynamicResource TextMuted}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="accent" Content="Начать тест"
+                                        VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0"
+                                        Command="{Binding #TestsList.DataContext.OpenTestCommand}"
+                                        CommandParameter="{Binding Test.Id}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

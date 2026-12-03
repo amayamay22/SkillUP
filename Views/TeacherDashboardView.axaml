@@ -1,14 +1,194 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:m="using:SkillUp.Models"
+             xmlns:svc="using:SkillUp.Services"
              x:Class="SkillUp.Views.TeacherDashboardView"
-             x:DataType="vm:TeacherDashboardViewModel">
-    <Grid Margin="28">
-        <Border Classes="card" VerticalAlignment="Top">
-            <StackPanel Spacing="6">
-                <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Скоро здесь появится управление курсами, уроками, тестами и результатами." Foreground="{DynamicResource TextSecondary}" />
-            </StackPanel>
-        </Border>
-    </Grid>
+             x:DataType="vm:TeacherDashboardViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center" Command="{Binding RefreshCommand}" />
+            </Grid>
+
+            <!-- Не вошёл / не преподаватель -->
+            <Border Classes="card" IsVisible="{Binding !IsTeacher}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Нужно войти как преподаватель" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                               Text="Войдите в аккаунт с ролью «Преподаватель» (галочка при регистрации). Панель демонстрационная и работает локально." />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Новый курс ===== -->
+            <Border Classes="card" IsVisible="{Binding IsTeacher}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Новый курс" FontSize="17" FontWeight="SemiBold" />
+                    <TextBox Text="{Binding NewCourseTitle, Mode=TwoWay}" PlaceholderText="Название курса" />
+                    <TextBox Text="{Binding NewCourseDescription, Mode=TwoWay}" PlaceholderText="Описание" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,*">
+                        <TextBox Grid.Column="0" Text="{Binding NewCourseTopic, Mode=TwoWay}" PlaceholderText="Тема" Margin="0,0,6,0" />
+                        <TextBox Grid.Column="1" Text="{Binding NewCourseGrade, Mode=TwoWay}" PlaceholderText="Класс" Margin="6,0,0,0" />
+                    </Grid>
+                    <ComboBox ItemsSource="{Binding Subjects}" SelectedValue="{Binding NewCourseSubjectId, Mode=TwoWay}"
+                              SelectedValueBinding="{Binding Id}" DisplayMemberBinding="{Binding Name}" HorizontalAlignment="Left" MinWidth="200" />
+                    <Button Classes="accent" Content="Создать курс" Command="{Binding CreateCourseCommand}" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Мои курсы ===== -->
+            <TextBlock Text="Курсы" FontSize="18" FontWeight="SemiBold" IsVisible="{Binding IsTeacher}" />
+            <ItemsControl ItemsSource="{Binding Courses}" x:Name="CoursesList" IsVisible="{Binding IsTeacher}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:Course">
+                        <Border Classes="card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8"
+                                        Command="{Binding #CoursesList.DataContext.SelectCourseCommand}" CommandParameter="{Binding}">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Topic}" Foreground="{DynamicResource TextMuted}" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Grid.Column="1" Text="{Binding Grade, StringFormat={}{0} класс}" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- ===== Выбранный курс ===== -->
+            <Border Classes="card" IsVisible="{Binding HasSelectedCourse}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Редактировать курс" FontSize="17" FontWeight="SemiBold" />
+                    <TextBox Text="{Binding SelectedCourse.Title, Mode=TwoWay}" PlaceholderText="Название" />
+                    <TextBox Text="{Binding SelectedCourse.Description, Mode=TwoWay}" PlaceholderText="Описание" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,*">
+                        <TextBox Grid.Column="0" Text="{Binding SelectedCourse.Topic, Mode=TwoWay}" PlaceholderText="Тема" Margin="0,0,6,0" />
+                        <TextBox Grid.Column="1" Text="{Binding SelectedCourse.Grade, Mode=TwoWay}" PlaceholderText="Класс" Margin="6,0,0,0" />
+                    </Grid>
+                    <Button Content="Сохранить курс" Command="{Binding UpdateCourseCommand}" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Уроки / материалы ===== -->
+            <Border Classes="card" IsVisible="{Binding HasSelectedCourse}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Уроки и материалы" FontSize="17" FontWeight="SemiBold" />
+
+                    <!-- добавить урок -->
+                    <StackPanel Spacing="8">
+                        <TextBox Text="{Binding NewLessonTitle, Mode=TwoWay}" PlaceholderText="Название урока" />
+                        <TextBox Text="{Binding NewLessonContent, Mode=TwoWay}" PlaceholderText="Учебный материал" TextWrapping="Wrap" MinHeight="60" />
+                        <Button Classes="accent" Content="Добавить урок" Command="{Binding CreateLessonCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <!-- список уроков + редактирование материала -->
+                    <ItemsControl ItemsSource="{Binding Lessons}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="m:Lesson">
+                                <Border Classes="card">
+                                    <StackPanel Spacing="8">
+                                        <TextBox Text="{Binding Title, Mode=TwoWay}" />
+                                        <TextBox Text="{Binding Content, Mode=TwoWay}" TextWrapping="Wrap" MinHeight="50" />
+                                        <Button Content="Сохранить урок"
+                                                Command="{Binding $parent[ItemsControl].DataContext.UpdateLessonCommand}"
+                                                CommandParameter="{Binding}" HorizontalAlignment="Left" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Тесты ===== -->
+            <Border Classes="card" IsVisible="{Binding HasSelectedCourse}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Тесты" FontSize="17" FontWeight="SemiBold" />
+
+                    <StackPanel Spacing="8">
+                        <TextBox Text="{Binding NewTestTitle, Mode=TwoWay}" PlaceholderText="Название теста" />
+                        <Grid ColumnDefinitions="*,*">
+                            <TextBox Grid.Column="0" Text="{Binding NewTestPassing, Mode=TwoWay}" PlaceholderText="Проходной %" Margin="0,0,6,0" />
+                            <TextBox Grid.Column="1" Text="{Binding NewTestTimeLimit, Mode=TwoWay}" PlaceholderText="Лимит мин (0=нет)" Margin="6,0,0,0" />
+                        </Grid>
+                        <Button Classes="accent" Content="Создать тест" Command="{Binding CreateTestCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Tests}" x:Name="TestsList">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="svc:TestListItem">
+                                <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,8"
+                                        Command="{Binding #TestsList.DataContext.SelectTestCommand}" CommandParameter="{Binding Test.Id}">
+                                    <TextBlock Text="{Binding Test.Title}" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Новый вопрос -->
+                    <StackPanel Spacing="8" IsVisible="{Binding HasSelectedTest}">
+                        <TextBlock Text="Добавить вопрос" FontWeight="SemiBold" />
+                        <TextBox Text="{Binding NewQuestionText, Mode=TwoWay}" PlaceholderText="Текст вопроса" />
+                        <ComboBox ItemsSource="{Binding QuestionTypes}" SelectedItem="{Binding NewQuestionType, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="180" />
+                        <TextBox Text="{Binding NewQuestionOptions, Mode=TwoWay}" PlaceholderText="Варианты JSON (для выбора; для текста не нужно)" />
+                        <Grid ColumnDefinitions="*,*">
+                            <TextBox Grid.Column="0" Text="{Binding NewQuestionCorrect, Mode=TwoWay}" PlaceholderText="Правильный (индекс/JSON/текст)" Margin="0,0,6,0" />
+                            <TextBox Grid.Column="1" Text="{Binding NewQuestionPoints, Mode=TwoWay}" PlaceholderText="Баллы" Margin="6,0,0,0" />
+                        </Grid>
+                        <Button Classes="accent" Content="Добавить вопрос" Command="{Binding CreateQuestionCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Записанные ученики ===== -->
+            <Border Classes="card" IsVisible="{Binding HasSelectedCourse}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Записанные ученики" FontSize="17" FontWeight="SemiBold" />
+                    <TextBlock Text="Пока никто не записан." Foreground="{DynamicResource TextMuted}" />
+                    <ItemsControl ItemsSource="{Binding EnrolledStudents}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="svc:EnrolledStudent">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Name}" />
+                                    <TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0}%}" Foreground="{DynamicResource TextMuted}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Результаты учеников ===== -->
+            <Border Classes="card" IsVisible="{Binding HasSelectedTest}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Результаты учеников" FontSize="17" FontWeight="SemiBold" />
+                    <ItemsControl ItemsSource="{Binding Results}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="svc:StudentResult">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding StudentName}" />
+                                    <TextBlock Text="{Binding Percent, StringFormat={}{0:0}%}" Foreground="{DynamicResource Accent}" />
+                                    <TextBlock Text="{Binding Passed, StringFormat={}{0}}" Foreground="{DynamicResource TextMuted}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" IsVisible="{Binding IsTeacher}" />
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
+

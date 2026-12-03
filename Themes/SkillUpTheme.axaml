@@ -1,37 +1,69 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- ============ SKILLUP Design Tokens (Dark + Blue/Violet accent) ============ -->
+    <!-- ============ SKILLUP Design Tokens: Dark + Light (switchable) ============ -->
     <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
 
-        <!-- Surfaces -->
-        <SolidColorBrush x:Key="AppBackground" Color="#0F1115" />
-        <SolidColorBrush x:Key="Surface" Color="#171A21" />
-        <SolidColorBrush x:Key="SurfaceAlt" Color="#1E222B" />
-        <SolidColorBrush x:Key="Card" Color="#1E222B" />
-        <SolidColorBrush x:Key="CardHover" Color="#262B36" />
-        <SolidColorBrush x:Key="Border" Color="#2A2F3A" />
-        <SolidColorBrush x:Key="Divider" Color="#242934" />
+                <!-- ============ DARK (по умолчанию) ============ -->
+                <ResourceDictionary x:Key="Dark">
+                <!-- Surfaces -->
+                <SolidColorBrush x:Key="AppBackground" Color="#0F1115" />
+                <SolidColorBrush x:Key="Surface" Color="#171A21" />
+                <SolidColorBrush x:Key="SurfaceAlt" Color="#1E222B" />
+                <SolidColorBrush x:Key="Card" Color="#1E222B" />
+                <SolidColorBrush x:Key="CardHover" Color="#262B36" />
+                <SolidColorBrush x:Key="Border" Color="#2A2F3A" />
+                <SolidColorBrush x:Key="Divider" Color="#242934" />
+                <!-- Text -->
+                <SolidColorBrush x:Key="TextPrimary" Color="#F5F7FA" />
+                <SolidColorBrush x:Key="TextSecondary" Color="#9AA4B2" />
+                <SolidColorBrush x:Key="TextMuted" Color="#6B7280" />
+                <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFF" />
+                <!-- Accent (blue-violet) -->
+                <SolidColorBrush x:Key="Accent" Color="#6366F1" />
+                <SolidColorBrush x:Key="AccentHover" Color="#7C7CF5" />
+                <SolidColorBrush x:Key="AccentPressed" Color="#4F4FD9" />
+                <SolidColorBrush x:Key="AccentSoft" Color="#6366F126" />
+                <SolidColorBrush x:Key="Accent2" Color="#8B5CF6" />
+                <!-- Semantic -->
+                <SolidColorBrush x:Key="Success" Color="#22C55E" />
+                <SolidColorBrush x:Key="Warning" Color="#F59E0B" />
+                <SolidColorBrush x:Key="Danger" Color="#EF4444" />
+                <SolidColorBrush x:Key="Info" Color="#3B82F6" />
+            </ResourceDictionary>
 
-        <!-- Text -->
-        <SolidColorBrush x:Key="TextPrimary" Color="#F5F7FA" />
-        <SolidColorBrush x:Key="TextSecondary" Color="#9AA4B2" />
-        <SolidColorBrush x:Key="TextMuted" Color="#6B7280" />
-        <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFF" />
+            <!-- ============ LIGHT ============ -->
+            <ResourceDictionary x:Key="Light">
+                <!-- Surfaces -->
+                <SolidColorBrush x:Key="AppBackground" Color="#F4F6FB" />
+                <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="SurfaceAlt" Color="#EEF1F7" />
+                <SolidColorBrush x:Key="Card" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="CardHover" Color="#F1F4FA" />
+                <SolidColorBrush x:Key="Border" Color="#E2E6EF" />
+                <SolidColorBrush x:Key="Divider" Color="#E6E9F0" />
+                <!-- Text -->
+                <SolidColorBrush x:Key="TextPrimary" Color="#111827" />
+                <SolidColorBrush x:Key="TextSecondary" Color="#4B5563" />
+                <SolidColorBrush x:Key="TextMuted" Color="#9CA3AF" />
+                <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFF" />
+                <!-- Accent (blue-violet) -->
+                <SolidColorBrush x:Key="Accent" Color="#4F46E5" />
+                <SolidColorBrush x:Key="AccentHover" Color="#6366F1" />
+                <SolidColorBrush x:Key="AccentPressed" Color="#4338CA" />
+                <SolidColorBrush x:Key="AccentSoft" Color="#4F46E51F" />
+                <SolidColorBrush x:Key="Accent2" Color="#7C3AED" />
+                <!-- Semantic -->
+                <SolidColorBrush x:Key="Success" Color="#16A34A" />
+                <SolidColorBrush x:Key="Warning" Color="#D97706" />
+                <SolidColorBrush x:Key="Danger" Color="#DC2626" />
+                <SolidColorBrush x:Key="Info" Color="#2563EB" />
+                </ResourceDictionary>
 
-        <!-- Accent (blue-violet) -->
-        <SolidColorBrush x:Key="Accent" Color="#6366F1" />
-        <SolidColorBrush x:Key="AccentHover" Color="#7C7CF5" />
-        <SolidColorBrush x:Key="AccentPressed" Color="#4F4FD9" />
-        <SolidColorBrush x:Key="AccentSoft" Color="#6366F126" />
-        <SolidColorBrush x:Key="Accent2" Color="#8B5CF6" />
-
-        <!-- Semantic -->
-        <SolidColorBrush x:Key="Success" Color="#22C55E" />
-        <SolidColorBrush x:Key="Warning" Color="#F59E0B" />
-        <SolidColorBrush x:Key="Danger" Color="#EF4444" />
-        <SolidColorBrush x:Key="Info" Color="#3B82F6" />
-
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
     </Styles.Resources>
 
     <!-- ============ Base ============ -->
@@ -52,12 +84,15 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="14" />
         <Setter Property="Padding" Value="20" />
+        <!-- Лёгкая тень + очень мягкое синее свечение от акцентной рамки -->
+        <Setter Property="BoxShadow" Value="0 2 12 0 #33000000, 0 0 14 0 #1F6366F1" />
     </Style>
 
     <!-- ============ Buttons ============ -->
     <Style Selector="Button">
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="MinHeight" Value="36" />
         <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
@@ -69,6 +104,16 @@
         <Setter Property="Background" Value="{DynamicResource Accent}" />
         <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Маленькое свечение от синих акцентных кнопок (внутренняя рамка шаблона) -->
+    <Style Selector="Button.accent /template/ Border">
+        <Setter Property="BoxShadow" Value="0 1 10 0 #4D6366F1" />
+    </Style>
+
+    <Style Selector="Button.accent:pointerover /template/ Border">
+        <Setter Property="BoxShadow" Value="0 1 14 0 #667C7CF5" />
     </Style>
 
     <Style Selector="Button.accent:pointerover">
@@ -126,8 +171,6 @@
     </Style>
 
     <!-- ============ Smooth animations ============ -->
-
-    <!-- Buttons: smooth color transitions + hover lift -->
     <Style Selector="Button">
         <Setter Property="Transitions">
             <Transitions>
@@ -142,7 +185,6 @@
         <Setter Property="Opacity" Value="0.92" />
     </Style>
 
-    <!-- Navigation items: smooth selection/hover -->
     <Style Selector="ListBox.nav ListBoxItem">
         <Setter Property="Transitions">
             <Transitions>
@@ -152,7 +194,6 @@
         </Setter>
     </Style>
 
-    <!-- Cards: smooth hover + border highlight -->
     <Style Selector="Border.card">
         <Setter Property="Transitions">
             <Transitions>
@@ -164,9 +205,9 @@
 
     <Style Selector="Border.card:pointerover">
         <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="BoxShadow" Value="0 2 12 0 #33000000, 0 0 20 0 #336366F1" />
     </Style>
 
-    <!-- Inputs: smooth focus border -->
     <Style Selector="TextBox">
         <Setter Property="Transitions">
             <Transitions>

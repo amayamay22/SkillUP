@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SkillUp.ViewModels"
+             x:Class="SkillUp.Views.ReviewView"
+             x:DataType="vm:ReviewViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center" Command="{Binding RefreshCommand}" />
+            </Grid>
+
+            <Border Classes="card" IsVisible="{Binding !IsAuthenticated}">
+                <TextBlock Text="Войдите в аккаунт, чтобы повторять карточки." Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+
+            <!-- Сводка -->
+            <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <TextBlock Text="{Binding DueCount, StringFormat={}К повторению сегодня: {0}}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding TotalCount, StringFormat={}всего карточек: {0}}" Foreground="{DynamicResource TextMuted}" />
+                    <TextBlock Text="{Binding ReviewedThisSession, StringFormat={}повторено в этой сессии: {0}}" Foreground="{DynamicResource Success}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Карточка -->
+            <Border Classes="card" IsVisible="{Binding HasCurrent}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="{Binding Current.Front}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <Button Content="Показать ответ" Command="{Binding RevealBackCommand}" IsVisible="{Binding !ShowBack}" HorizontalAlignment="Left" />
+
+                    <Border IsVisible="{Binding ShowBack}" Background="{DynamicResource SurfaceAlt}" CornerRadius="12" Padding="14">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Ответ:" Foreground="{DynamicResource TextMuted}" />
+                            <TextBlock Text="{Binding Current.Back}" TextWrapping="Wrap" Foreground="{DynamicResource Success}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- SM-2 оценка -->
+                    <StackPanel Spacing="8" IsVisible="{Binding ShowBack}">
+                        <TextBlock Text="Насколько легко вспомнилось?" Foreground="{DynamicResource TextSecondary}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Снова (0)" Command="{Binding ReviewCommand}" CommandParameter="0" />
+                            <Button Content="Трудно (3)" Command="{Binding ReviewCommand}" CommandParameter="3" />
+                            <Button Classes="accent" Content="Нормально (4)" Command="{Binding ReviewCommand}" CommandParameter="4" />
+                            <Button Classes="accent" Content="Легко (5)" Command="{Binding ReviewCommand}" CommandParameter="5" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Пусто -->
+            <Border Classes="card" IsVisible="{Binding IsEmpty}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="На сегодня всё повторено 🎉" FontWeight="SemiBold" />
+                    <TextBlock Text="Добавьте свои карточки или импортируйте вопросы тестов." Foreground="{DynamicResource TextSecondary}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Добавить свою карточку -->
+            <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Своя карточка" FontWeight="SemiBold" />
+                    <TextBox Text="{Binding NewFront, Mode=TwoWay}" PlaceholderText="Лицевая сторона (вопрос)" />
+                    <TextBox Text="{Binding NewBack, Mode=TwoWay}" PlaceholderText="Обратная сторона (ответ)" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="Добавить карточку" Command="{Binding AddCustomCardCommand}" />
+                        <Button Content="Импортировать вопросы тестов" Command="{Binding ImportQuestionsCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

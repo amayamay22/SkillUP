@@ -61,6 +61,69 @@ public sealed class AuthService
         return (true, null);
     }
 
+    /// <summary>
+    /// Этап 4.5 — обновить профиль текущего пользователя (имя + класс) и освежить сессию.
+    /// Не трогает email/пароль/роль. Событие Changed.
+    /// </summary>
+    public (bool Ok, string? Error) UpdateProfile(string name, int? grade)
+    {
+        if (CurrentUser is null)
+            return (false, "Нужно войти в аккаунт.");
+
+        name = name.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+            return (false, "Введите имя.");
+
+        if (grade is < 1 or > 11)
+            return (false, "Класс должен быть от 1 до 11.");
+
+        _users.UpdateProfile(CurrentUser.Id, name, grade);
+
+        // перечитать из БД, чтобы сессия совпадала с сохранённым
+        CurrentUser = _users.GetById(CurrentUser.Id) ?? CurrentUser;
+        Changed?.Invoke();
+        return (true, null);
+    }
+
+    /// <summary>Сменить email текущего пользователя. Валидация + уникальность + нормализация. Событие Changed.</summary>
+    public (bool Ok, string? Error) ChangeEmail(string newEmail)
+    {
+        if (CurrentUser is null) return (false, "Нужно войти в аккаунт.");
+
+        newEmail = newEmail.Trim();
+        if (!IsValidEmail(newEmail)) return (false, "Введите корректный email.");
+
+        var id = CurrentUser.Id;
+        if (_users.EmailExistsForOther(newEmail, id)) return (false, "Пользователь с таким email уже существует.");
+
+        _users.UpdateEmail(id, newEmail);
+        CurrentUser = _users.GetById(id) ?? CurrentUser;
+        Changed?.Invoke();
+        return (true, null);
+    }
+
+    /// <summary>Сменить пароль текущего пользователя. Проверка текущего + мин. длина + PBKDF2. Событие Changed.</summary>
+    public (bool Ok, string? Error) ChangePassword(string currentPassword, string newPassword)
+    {
+        if (CurrentUser is null) return (false, "Нужно войти в аккаунт.");
+
+        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))
+            return (false, "Введите текущий и новый пароль.");
+
+        if (!PasswordHasher.Verify(currentPassword, CurrentUser.PasswordHash, CurrentUser.PasswordSalt))
+            return (false, "Неверный текущий пароль.");
+
+        if (newPassword.Length < 4)
+            return (false, "Новый пароль должен быть не короче 4 символов.");
+
+        var id = CurrentUser.Id;
+        var (hash, salt) = PasswordHasher.Hash(newPassword);
+        _users.UpdatePassword(id, hash, salt);
+        CurrentUser = _users.GetById(id) ?? CurrentUser;
+        Changed?.Invoke();
+        return (true, null);
+    }
+
     /// <summary>Выход: очистка сессии.</summary>
     public void Logout()
     {

@@ -73,4 +73,30 @@ public partial class CourseDetailViewModel : ViewModelBase
         IsEnrolled = true;
         StatusMessage = "Вы записаны на курс.";
     }
+
+    /// <summary>Отписка от курса.</summary>
+    [RelayCommand]
+    private void Unenroll()
+    {
+        if (Course is null) return;
+
+        var user = AuthService.Instance.CurrentUser;
+        if (user is null)
+        {
+            StatusMessage = "Войдите в аккаунт.";
+            return;
+        }
+
+        _enrollments.Unenroll(user.Id, Course.Course.Id);
+        IsEnrolled = false;
+        StatusMessage = "Вы отписались от курса.";
+    }
+
+    /// <summary>Этап 4.3 — открыть урок на странице урока.</summary>
+    [RelayCommand]
+    private void OpenLesson(Lesson lesson)
+    {
+        if (lesson is null) return;
+        NavigationService.Instance.OpenLesson(lesson.Id);
+    }
 }

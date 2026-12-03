@@ -1,14 +1,69 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:svc="using:SkillUp.Services"
              x:Class="SkillUp.Views.AchievementsView"
-             x:DataType="vm:AchievementsViewModel">
-    <Grid Margin="28">
-        <Border Classes="card" VerticalAlignment="Top">
-            <StackPanel Spacing="6">
-                <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Скоро здесь появятся достижения." Foreground="{DynamicResource TextSecondary}" />
-            </StackPanel>
-        </Border>
-    </Grid>
+             x:DataType="vm:AchievementsViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center"
+                        Command="{Binding RefreshCommand}" IsVisible="{Binding IsAuthenticated}" />
+            </Grid>
+
+            <!-- Не авторизован -->
+            <Border Classes="card" IsVisible="{Binding !IsAuthenticated}">
+                <TextBlock Text="Войдите в аккаунт, чтобы видеть достижения." Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+
+            <!-- Прогресс по ачивкам -->
+            <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Получено достижений" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding EarnedCount, StringFormat={}{0}}"
+                                   Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                    </Grid>
+                    <TextBlock Text="{Binding TotalCount, StringFormat={}из {0}}" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Все достижения -->
+            <TextBlock Text="Все достижения" FontSize="18" FontWeight="SemiBold" IsVisible="{Binding IsAuthenticated}" />
+            <ItemsControl ItemsSource="{Binding All}" IsVisible="{Binding IsAuthenticated}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="svc:AchievementItem">
+                        <Border Classes="card" Margin="6">
+                            <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Text="{Binding Achievement.Icon}" FontSize="26" Width="34" TextAlignment="Center" VerticalAlignment="Center" />
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{Binding Achievement.Title}" FontSize="16" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Achievement.Description}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <!-- Статус -->
+                                <Border CornerRadius="999" Padding="10,4" HorizontalAlignment="Left"
+                                        Background="{DynamicResource AccentSoft}" IsVisible="{Binding IsEarned}">
+                                    <TextBlock Text="✓ Получено" Foreground="{DynamicResource Success}" FontWeight="SemiBold" />
+                                </Border>
+                                <TextBlock Text="Ещё не получено" Foreground="{DynamicResource TextMuted}"
+                                           IsVisible="{Binding !IsEarned}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

@@ -2,13 +2,84 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
              x:Class="SkillUp.Views.ProfileView"
-             x:DataType="vm:ProfileViewModel">
-    <Grid Margin="28">
-        <Border Classes="card" VerticalAlignment="Top">
-            <StackPanel Spacing="6">
-                <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Скоро здесь появится редактирование профиля." Foreground="{DynamicResource TextSecondary}" />
-            </StackPanel>
-        </Border>
-    </Grid>
+             x:DataType="vm:ProfileViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+
+            <!-- Не авторизован -->
+            <Border Classes="card" IsVisible="{Binding !IsAuthenticated}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Войдите в аккаунт" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="После входа здесь можно посмотреть и изменить профиль."
+                               Foreground="{DynamicResource TextSecondary}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Просмотр ===== -->
+            <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Текущий профиль" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Name, StringFormat={}Имя: {0}}" />
+                    <TextBlock Text="{Binding Email, StringFormat={}Email: {0}}" Foreground="{DynamicResource TextSecondary}" />
+                    <TextBlock Text="{Binding Role, StringFormat={}Роль: {0}}" Foreground="{DynamicResource TextSecondary}" />
+                    <TextBlock Text="{Binding GradeLabel, StringFormat={}Класс: {0}}" Foreground="{DynamicResource TextSecondary}" />
+                    <TextBlock Text="{Binding CreatedAtLabel, StringFormat={}Зарегистрирован: {0}}" Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Редактирование ===== -->
+            <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Редактировать профиль" FontSize="18" FontWeight="SemiBold" />
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Имя" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBox Text="{Binding EditName}" PlaceholderText="Ваше имя" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Класс (1–11, можно оставить пустым)" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBox Text="{Binding EditGradeText}" PlaceholderText="например, 8" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Classes="accent" Content="Сохранить" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" />
+                        <Button Content="Отменить" Command="{Binding ResetCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Безопасность: email + пароль ===== -->
+            <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Безопасность" FontSize="18" FontWeight="SemiBold" />
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Email" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBox Text="{Binding EditEmail, Mode=TwoWay}" PlaceholderText="name@example.com" />
+                        <Button Content="Изменить email" Command="{Binding ChangeEmailCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Текущий пароль" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBox Text="{Binding CurrentPassword, Mode=TwoWay}" PasswordChar="●" />
+                        <TextBlock Text="Новый пароль (мин. 4)" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBox Text="{Binding NewPassword, Mode=TwoWay}" PasswordChar="●" />
+                        <TextBlock Text="Повторите новый пароль" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBox Text="{Binding ConfirmPassword, Mode=TwoWay}" PasswordChar="●" />
+                        <Button Classes="accent" Content="Изменить пароль" Command="{Binding ChangePasswordCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding SecurityMessage}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

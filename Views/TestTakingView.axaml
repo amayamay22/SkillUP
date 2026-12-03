@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:svc="using:SkillUp.Services"
+             x:Class="SkillUp.Views.TestTakingView"
+             x:DataType="vm:TestTakingViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <!-- Назад -->
+            <Button Classes="ghost" HorizontalAlignment="Left" Padding="10,6"
+                    Command="{Binding BackToTestsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="←" Foreground="{DynamicResource Accent}" />
+                    <TextBlock Text="К списку тестов" Foreground="{DynamicResource Accent}" />
+                </StackPanel>
+            </Button>
+
+            <!-- Ошибка -->
+            <Border Classes="card">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Шапка теста -->
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding TestTitle}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Text="{Binding TotalQuestions, StringFormat={}{0} вопр.}" Foreground="{DynamicResource TextMuted}" />
+                        <TextBlock Text="{Binding TotalPoints, StringFormat={}{0} балл(ов)}" Foreground="{DynamicResource TextMuted}" />
+                        <TextBlock Text="{Binding PassingScore, StringFormat={}порог {0}%}" Foreground="{DynamicResource TextMuted}" />
+                        <TextBlock Text="{Binding TimeLimitLabel}" Foreground="{DynamicResource Warning}" IsVisible="{Binding HasTimeLimit}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Не авторизован -->
+            <Border Classes="card" IsVisible="{Binding !IsAuthenticated}">
+                <TextBlock Text="Войдите в аккаунт, чтобы проходить тесты и сохранять результаты."
+                           Foreground="{DynamicResource Warning}" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Вопросы -->
+            <ItemsControl ItemsSource="{Binding Questions}" IsVisible="{Binding !IsFinished}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="14" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:QuestionViewModel">
+                        <Border Classes="card" x:Name="QRoot">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Points, StringFormat={}{0} балл(ов)}" Foreground="{DynamicResource TextMuted}" />
+
+                                <!-- Single choice -->
+                                <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding IsSingle}" x:Name="SingleList">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <RadioButton Content="{Binding Text}"
+                                                         IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                         Command="{Binding $parent[ItemsControl].DataContext.SelectSingleCommand}"
+                                                         CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Multiple choice -->
+                                <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding IsMultiple}" x:Name="MultiList">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Text}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Text -->
+                                <TextBox IsVisible="{Binding IsText}"
+                                         Text="{Binding TextAnswer, Mode=TwoWay}"
+                                         PlaceholderText="Введите ответ" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Сдача -->
+            <Border Classes="card" IsVisible="{Binding !IsFinished}">
+                <StackPanel Spacing="8">
+                    <Button Classes="accent" Content="Завершить и проверить" HorizontalAlignment="Left"
+                            Command="{Binding SubmitCommand}" IsEnabled="{Binding CanSubmit}" />
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding TimeLimitLabel}" Foreground="{DynamicResource Warning}" IsVisible="{Binding HasTimeLimit}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Результат -->
+            <Border Classes="card" IsVisible="{Binding IsFinished}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding StatusMessage}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock FontSize="30" FontWeight="Bold" Foreground="{DynamicResource Accent}"
+                               Text="{Binding LastResult.Percent, StringFormat={}{0:0}%}" />
+                    <TextBlock Text="{Binding LastResult.Score, StringFormat={}{0} балл(ов)}" />
+                    <TextBlock Text="{Binding PassingScore, StringFormat={}проходной порог {0}%}" Foreground="{DynamicResource TextSecondary}" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                        <Button Content="Попробовать снова" Command="{Binding RestartCommand}" />
+                        <Button Classes="accent" Content="Мои результаты" Command="{Binding OpenResultsCommand}" />
+                        <Button Content="← К списку тестов" Command="{Binding BackToTestsCommand}" />
+                        <Button Classes="accent" Content="Повторить только неправильные"
+                                Command="{Binding RetryMistakesCommand}" IsVisible="{Binding HasMistakes}" />
+                    </StackPanel>
+
+                    <!-- Этап A1 — разбор ошибок -->
+                    <Border IsVisible="{Binding HasMistakes}" Background="{DynamicResource SurfaceAlt}" CornerRadius="12" Padding="12">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="{Binding MistakeCount, StringFormat={}Разбор ошибок ({0})}" FontWeight="SemiBold" />
+                            <ItemsControl ItemsSource="{Binding Mistakes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:QuestionResult">
+                                        <StackPanel Spacing="4" Margin="0,0,0,8">
+                                            <TextBlock Text="{Binding Question.Text}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding UserAnswerDisplay, StringFormat={}Ваш ответ: {0}}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding CorrectAnswerDisplay, StringFormat={}Правильно: {0}}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

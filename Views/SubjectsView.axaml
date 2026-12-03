@@ -1,14 +1,54 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:m="using:SkillUp.Models"
              x:Class="SkillUp.Views.SubjectsView"
-             x:DataType="vm:SubjectsViewModel">
-    <Grid Margin="28">
-        <Border Classes="card" VerticalAlignment="Top">
-            <StackPanel Spacing="6">
-                <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Математика · Физика · Химия · Английский язык" Foreground="{DynamicResource TextSecondary}" />
-            </StackPanel>
-        </Border>
-    </Grid>
+             x:DataType="vm:SubjectsViewModel"
+             x:CompileBindings="False">
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="18">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center"
+                        Command="{Binding RefreshCommand}" />
+            </Grid>
+
+            <!-- Пустое состояние -->
+            <Border Classes="card" IsVisible="{Binding IsEmpty}">
+                <TextBlock Text="Предметы не найдены." Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Subjects}" x:Name="SubjectsList" IsVisible="{Binding HasSubjects}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="m:Subject">
+                        <Border Classes="card" Margin="6" Cursor="Hand">
+                            <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8"
+                                    Command="{Binding #SubjectsList.DataContext.OpenSubjectCommand}"
+                                    CommandParameter="{Binding Id}">
+                                <StackPanel Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <TextBlock Text="{Binding Icon}" FontSize="22" Width="28" TextAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Accent}" />
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}"
+                                                       TextWrapping="Wrap" MaxWidth="320" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock Text="Показать курсы →" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

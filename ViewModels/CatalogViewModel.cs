@@ -20,6 +20,14 @@ public partial class CatalogViewModel : ViewModelBase
     private Subject? _selectedSubject; // null = все предметы
 
     [ObservableProperty]
+    private string _searchText = string.Empty; // поиск по названию/описанию/теме/предмету
+
+    [ObservableProperty]
+    private int _selectedGrade = -1; // -1 = все классы
+
+    public int[] Grades { get; } = new[] { -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+
+    [ObservableProperty]
     private string _statusMessage = string.Empty;
 
     public CatalogViewModel()
@@ -39,13 +47,16 @@ public partial class CatalogViewModel : ViewModelBase
 
         var subjectId = SelectedSubject is null || SelectedSubject.Id == -1 ? (int?)null : SelectedSubject.Id;
         var userId = AuthService.Instance.CurrentUser?.Id;
+        int? grade = SelectedGrade < 0 ? null : SelectedGrade;
 
         Courses.Clear();
-        foreach (var c in _catalog.GetCourses(subjectId, userId))
+        foreach (var c in _catalog.GetCourses(subjectId, userId, grade, SearchText))
             Courses.Add(c);
     }
 
     partial void OnSelectedSubjectChanged(Subject? value) => Reload();
+    partial void OnSelectedGradeChanged(int value) => Reload();
+    partial void OnSearchTextChanged(string value) => Reload();
 
     [RelayCommand]
     private void OpenCourse(CourseListItem? item)
@@ -68,6 +79,24 @@ public partial class CatalogViewModel : ViewModelBase
 
         _enrollments.Enroll(user.Id, item.Course.Id);
         StatusMessage = $"Вы записаны на курс «{item.Course.Title}».";
+        Reload();
+    }
+
+    /// <summary>Отписка от курса.</summary>
+    [RelayCommand]
+    private void Unenroll(CourseListItem? item)
+    {
+        if (item is null) return;
+
+        var user = AuthService.Instance.CurrentUser;
+        if (user is null)
+        {
+            StatusMessage = "Войдите в аккаунт.";
+            return;
+        }
+
+        _enrollments.Unenroll(user.Id, item.Course.Id);
+        StatusMessage = $"Вы отписались от курса «{item.Course.Title}».";
         Reload();
     }
 }

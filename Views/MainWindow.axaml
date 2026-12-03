@@ -8,16 +8,19 @@
         x:Class="SkillUp.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="SKILLUP"
-        Width="1100" Height="700" MinWidth="880" MinHeight="560">
+        AutomationProperties.Name="SKILLUP"
+        FontSize="{Binding FontSize}"
+        Width="1180" Height="760" MinWidth="880" MinHeight="560">
 
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <Grid ColumnDefinitions="240,*">
+    <Grid x:Name="RootGrid" ColumnDefinitions="240,*">
 
         <!-- ============ Sidebar ============ -->
         <Border Grid.Column="0" Background="{DynamicResource Surface}"
+                IsVisible="{Binding ShowSidebar}"
                 BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
             <DockPanel Margin="14,18">
 
@@ -32,11 +35,20 @@
                 <!-- Войти (сверху) -->
                 <Button Command="{Binding ToggleAuthCommand}" DockPanel.Dock="Top"
                         Classes="accent" Content="{Binding LoginButtonText}"
+                        AutomationProperties.Name="{Binding LoginButtonText}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Padding="14,11" Margin="8,0,8,14" />
+
+                <!-- Регистрация (для не вошедших) -->
+                <Button Command="{Binding OpenRegisterCommand}" DockPanel.Dock="Top"
+                        Content="Регистрация" IsVisible="{Binding !IsAuthenticated}"
+                        AutomationProperties.Name="Регистрация"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                         Padding="14,11" Margin="8,0,8,14" />
 
                 <!-- Navigation -->
                 <ListBox Classes="nav" DockPanel.Dock="Top"
+                         AutomationProperties.Name="Навигация"
                          ItemsSource="{Binding NavItems}"
                          SelectedItem="{Binding SelectedNav, Mode=TwoWay}">
                     <ListBox.ItemTemplate>
@@ -64,13 +76,13 @@
                            VerticalAlignment="Center" />
             </Border>
 
-            <ScrollViewer Grid.Row="1">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <!-- Плавный переход между вкладками -->
-                <TransitioningContentControl Content="{Binding CurrentPage}"
+                <TransitioningContentControl x:Name="PageControl" Content="{Binding CurrentPage}"
                                              HorizontalContentAlignment="Stretch"
                                              VerticalContentAlignment="Stretch">
                     <TransitioningContentControl.PageTransition>
-                        <a:CrossFade Duration="0:0:0.25" />
+                        <a:PageSlide Duration="0:0:0.35" />
                     </TransitioningContentControl.PageTransition>
                 </TransitioningContentControl>
             </ScrollViewer>

@@ -10,11 +10,18 @@
 
             <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
 
-            <!-- Фильтр по предмету -->
-            <ComboBox ItemsSource="{Binding Subjects}"
-                      SelectedItem="{Binding SelectedSubject, Mode=TwoWay}"
-                      DisplayMemberBinding="{Binding Name}"
-                      HorizontalAlignment="Left" MinWidth="220" />
+            <!-- Фильтры -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <ComboBox ItemsSource="{Binding Subjects}"
+                          SelectedItem="{Binding SelectedSubject, Mode=TwoWay}"
+                          DisplayMemberBinding="{Binding Name}"
+                          MinWidth="200" />
+                <ComboBox ItemsSource="{Binding Grades}"
+                          SelectedItem="{Binding SelectedGrade, Mode=TwoWay}"
+                          MinWidth="120" />
+                <TextBox Text="{Binding SearchText, Mode=TwoWay}"
+                         PlaceholderText="Поиск по курсам..." MinWidth="220" />
+            </StackPanel>
 
             <!-- Карточки курсов -->
             <ItemsControl ItemsSource="{Binding Courses}">
@@ -61,7 +68,12 @@
                                             CommandParameter="{Binding}" />
                                     <Button Classes="accent" Content="Записаться"
                                             Command="{Binding $parent[ItemsControl].DataContext.EnrollCommand}"
-                                            CommandParameter="{Binding}" />
+                                            CommandParameter="{Binding}"
+                                            IsVisible="{Binding !IsEnrolled}" />
+                                    <Button Content="Отписаться"
+                                            Command="{Binding $parent[ItemsControl].DataContext.UnenrollCommand}"
+                                            CommandParameter="{Binding}"
+                                            IsVisible="{Binding IsEnrolled}" />
                                 </StackPanel>
                             </Grid>
                         </Border>

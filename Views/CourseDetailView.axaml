@@ -30,7 +30,9 @@
                     </StackPanel>
 
                     <Button Classes="accent" Content="Записаться на курс" Command="{Binding EnrollCommand}"
-                            HorizontalAlignment="Left" Margin="0,8,0,0" />
+                            HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding !IsEnrolled}" />
+                    <Button Content="Отписаться" Command="{Binding UnenrollCommand}"
+                            HorizontalAlignment="Left" Margin="0,8,0,0" IsVisible="{Binding IsEnrolled}" />
                     <TextBlock Text="✓ Вы записаны на курс" Foreground="{DynamicResource Success}" IsVisible="{Binding IsEnrolled}" />
                     <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
                 </StackPanel>
@@ -38,17 +40,23 @@
 
             <!-- Уроки -->
             <TextBlock Text="Уроки" FontSize="18" FontWeight="SemiBold" />
-            <ItemsControl ItemsSource="{Binding Lessons}">
+            <ItemsControl ItemsSource="{Binding Lessons}" x:Name="LessonsList">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Classes="card">
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Content}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
-                            </StackPanel>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Content}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="accent" Content="Открыть урок"
+                                        VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0"
+                                        Command="{Binding #LessonsList.DataContext.OpenLessonCommand}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

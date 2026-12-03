@@ -39,4 +39,8 @@ public partial class RegisterViewModel : ViewModelBase
             ErrorMessage = result.Error ?? "Ошибка регистрации.";
         }
     }
+
+    /// <summary>Вернуться на страницу авторизации.</summary>
+    [RelayCommand]
+    private void OpenLogin() => NavigationService.Instance.OpenLogin();
 }

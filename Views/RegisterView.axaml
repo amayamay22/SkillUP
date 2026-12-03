@@ -4,8 +4,8 @@
              x:Class="SkillUp.Views.RegisterView"
              x:DataType="vm:RegisterViewModel">
     <Grid Background="{DynamicResource AppBackground}">
-        <Border Classes="card" Width="380" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <StackPanel Spacing="14">
+        <Border Classes="card" Width="460" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Spacing="16">
                 <TextBlock Text="SKILLUP" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Accent}" />
                 <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="SemiBold" />
                 <TextBox Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Имя" />
@@ -15,6 +15,8 @@
                 <CheckBox Content="Я преподаватель" IsChecked="{Binding IsTeacher, Mode=TwoWay}" />
                 <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
                 <Button Classes="accent" Content="Создать аккаунт" Command="{Binding RegisterCommand}" />
+                <Button Content="Уже есть аккаунт? Войти" Command="{Binding OpenLoginCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
             </StackPanel>
         </Border>
     </Grid>

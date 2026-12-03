@@ -29,8 +29,8 @@ public sealed class CatalogService
         return list;
     }
 
-    /// <summary>Курсы с названием предмета; опц. фильтр по предмету (null = все).</summary>
-    public List<CourseListItem> GetCourses(int? subjectId = null, int? userId = null)
+    /// <summary>Курсы с названием предмета; опц. фильтры по предмету/классу и поиск (null/пусто = все).</summary>
+    public List<CourseListItem> GetCourses(int? subjectId = null, int? userId = null, int? grade = null, string? search = null)
     {
         var list = new List<CourseListItem>();
         using var conn = _db.OpenConnection();
@@ -43,10 +43,12 @@ public sealed class CatalogService
             JOIN Subjects s ON s.Id = c.SubjectId
             LEFT JOIN Enrollments e ON e.CourseId = c.Id AND e.UserId = $uid
             WHERE ($sid IS NULL OR c.SubjectId = $sid)
+              AND ($grade IS NULL OR c.Grade = $grade)
             ORDER BY s.Name, c.Grade, c.Title
             """;
         cmd.Parameters.AddWithValue("$sid", (object?)subjectId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$uid", (object?)userId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$grade", (object?)grade ?? DBNull.Value);
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
@@ -67,8 +69,24 @@ public sealed class CatalogService
                 IsEnrolled = r.GetInt32(9) == 1,
             });
         }
+
+        // Регистронезависимый поиск (Unicode; SQLite LOWER не покрывает кириллицу).
+        // Фильтруем в C# по названию/описанию/теме/предмету.
+        var term = search?.Trim();
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            list = list.Where(c =>
+                Contains(c.Course.Title, term) ||
+                Contains(c.Course.Description, term) ||
+                Contains(c.Course.Topic, term) ||
+                Contains(c.SubjectName, term)).ToList();
+        }
+
         return list;
     }
+
+    private static bool Contains(string? haystack, string needle)
+        => haystack is not null && haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
 
     public CourseListItem? GetCourse(int id, int? userId)
     {
@@ -100,6 +118,23 @@ public sealed class CatalogService
             },
             SubjectName = r.GetString(8),
             IsEnrolled = r.GetInt32(9) == 1,
+        };
+    }
+
+    /// <summary>Один урок по Id (или null).</summary>
+    public Lesson? GetLesson(int lessonId)
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT Id, CourseId, Title, Content, \"Order\", VideoUrl FROM Lessons WHERE Id = $l LIMIT 1";
+        cmd.Parameters.AddWithValue("$l", lessonId);
+        using var r = cmd.ExecuteReader();
+        if (!r.Read()) return null;
+        return new Lesson
+        {
+            Id = r.GetInt32(0), CourseId = r.GetInt32(1), Title = r.GetString(2),
+            Content = r.GetString(3), Order = r.GetInt32(4),
+            VideoUrl = r.IsDBNull(5) ? null : r.GetString(5),
         };
     }
 
