@@ -11,6 +11,9 @@ namespace SkillUp.ViewModels;
 /// </summary>
 public partial class MainViewModel : ViewModelBase
 {
+    /// <summary>Запрос вернуться на окно приветствия (после выхода из аккаунта).</summary>
+    public event Action? EnterWelcomeRequested;
+
     public ObservableCollection<NavItem> NavItems { get; }
 
     [ObservableProperty]
@@ -154,6 +157,9 @@ public partial class MainViewModel : ViewModelBase
         if (AuthService.Instance.IsAuthenticated)
         {
             AuthService.Instance.Logout();
+            // При выходе из аккаунта возвращаемся на окно приветствия.
+            EnterWelcomeRequested?.Invoke();
+            return;
         }
 
         SelectedNav = null;
@@ -161,6 +167,7 @@ public partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>Открыть страницу регистрации.</summary>
+    /// <summary>Показать окно приветствия и закрыть основное окно.</summary>
     [RelayCommand]
     private void OpenRegister()
     {

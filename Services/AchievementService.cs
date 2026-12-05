@@ -102,6 +102,19 @@ public sealed class AchievementService
         "perfect_score" => Scalar(conn, "SELECT COUNT(*) FROM TestResults WHERE UserId = $u AND Percent >= 100", userId) > 0,
         "streak_7" => HasStreak(conn, userId, 7),
         "course_done" => HasCompletedCourse(conn, userId),
+
+        // ---- Дополнительные достижения ----
+        "first_lesson" => Scalar(conn, "SELECT COUNT(*) FROM Progress WHERE UserId = $u AND Completed = 1", userId) >= 1,
+        "lessons_10" => Scalar(conn, "SELECT COUNT(*) FROM Progress WHERE UserId = $u AND Completed = 1", userId) >= 10,
+        "lessons_50" => Scalar(conn, "SELECT COUNT(*) FROM Progress WHERE UserId = $u AND Completed = 1", userId) >= 50,
+        "tests_5" => Scalar(conn, "SELECT COUNT(*) FROM TestResults WHERE UserId = $u", userId) >= 5,
+        "tests_passed_5" => Scalar(conn, "SELECT COUNT(*) FROM TestResults WHERE UserId = $u AND Passed = 1", userId) >= 5,
+        "perfect_3" => Scalar(conn, "SELECT COUNT(*) FROM TestResults WHERE UserId = $u AND Percent >= 100", userId) >= 3,
+        "courses_3" => Scalar(conn, "SELECT COUNT(*) FROM Enrollments WHERE UserId = $u", userId) >= 3,
+        "courses_5" => Scalar(conn, "SELECT COUNT(*) FROM Enrollments WHERE UserId = $u", userId) >= 5,
+        "subjects_all" => SatisfiedSubjectsAll(conn, userId),
+        "streak_3" => HasStreak(conn, userId, 3),
+        "streak_30" => HasStreak(conn, userId, 30),
         _ => false,
     };
 
@@ -124,6 +137,19 @@ public sealed class AchievementService
     }
 
     /// <summary>N дней подряд с активностью (урок/тест/запись).</summary>
+    /// <summary>Есть запись хотя бы на один курс каждого предмета.</summary>
+    private static bool SatisfiedSubjectsAll(SqliteConnection conn, int userId)
+    {
+        const string sql = """
+            SELECT CASE WHEN (SELECT COUNT(*) FROM Subjects) > 0
+                AND (SELECT COUNT(DISTINCT c.SubjectId)
+                     FROM Enrollments e JOIN Courses c ON c.Id = e.CourseId
+                     WHERE e.UserId = $u) >= (SELECT COUNT(*) FROM Subjects)
+            THEN 1 ELSE 0 END
+            """;
+        return Scalar(conn, sql, userId) == 1;
+    }
+
     private static bool HasStreak(SqliteConnection conn, int userId, int days)
     {
         var dates = new HashSet<DateOnly>();

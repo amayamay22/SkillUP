@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="using:Avalonia.Animation"
+             xmlns:vm="using:SkillUp.ViewModels"
+             x:Class="SkillUp.Views.WelcomeView"
+             x:DataType="vm:WelcomeViewModel"
+             x:CompileBindings="False">
+
+    <Border Background="{DynamicResource AppBackground}" Padding="32">
+
+        <Grid RowDefinitions="Auto,*,Auto">
+
+            <!-- Шапка -->
+            <StackPanel Grid.Row="0" HorizontalAlignment="Center" Spacing="6" Margin="0,8,0,16">
+                <TextBlock Text="SKILLUP" FontSize="34" FontWeight="Bold"
+                           Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" />
+                <TextBlock Text="Добро пожаловать! Войдите или создайте аккаунт"
+                           Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Контент -->
+            <ScrollViewer Grid.Row="1">
+                <StackPanel Spacing="14" MaxWidth="460" HorizontalAlignment="Center">
+
+                    <!-- Переключатель Вход / Регистрация -->
+                    <Grid ColumnDefinitions="*,*" Margin="0,0,0,4">
+                        <Button Grid.Column="0" Content="Войти" Command="{Binding ShowLoginCommand}" />
+                        <Button Grid.Column="1" Content="Регистрация" Command="{Binding ShowRegisterCommand}" />
+                    </Grid>
+
+                    <!-- ============ ВХОД ============ -->
+                    <Border Classes="card" IsVisible="{Binding IsRegisterMode, Converter={x:Static BoolConverters.Not}}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Вход" FontSize="18" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding Email, Mode=TwoWay}" PlaceholderText="Email" />
+                            <TextBox Text="{Binding Password, Mode=TwoWay}" PlaceholderText="Пароль" PasswordChar="●" />
+                            <Button Classes="accent" Content="Войти" Command="{Binding LoginCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={x:Static BoolConverters.Not}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ============ РЕГИСТРАЦИЯ ============ -->
+                    <Border Classes="card" IsVisible="{Binding IsRegisterMode}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Регистрация" FontSize="18" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Имя" />
+                            <TextBox Text="{Binding Email, Mode=TwoWay}" PlaceholderText="Email" />
+                            <TextBox Text="{Binding Password, Mode=TwoWay}" PlaceholderText="Пароль" PasswordChar="●" />
+                            <TextBox Text="{Binding ConfirmPassword, Mode=TwoWay}" PlaceholderText="Повторите пароль" PasswordChar="●" />
+
+                            <CheckBox Content="Я преподаватель" IsChecked="{Binding IsTeacher, Mode=TwoWay}" />
+
+                            <!-- Доп. возможность: выбор класса -->
+                            <StackPanel Spacing="4" IsVisible="{Binding IsTeacher, Converter={x:Static BoolConverters.Not}}">
+                                <TextBlock Text="Класс (можно выбрать сейчас или позже в профиле)" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                                <ComboBox ItemsSource="{Binding Grades}" SelectedItem="{Binding Grade, Mode=TwoWay}"
+                                          PlaceholderText="Класс" HorizontalAlignment="Left" MinWidth="120" />
+                            </StackPanel>
+
+                            <Button Classes="accent" Content="Создать аккаунт" Command="{Binding RegisterCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={x:Static BoolConverters.Not}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Ошибка -->
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+
+                    <!-- ============ Акцентный цвет ============ -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Акцентный цвет" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="Выберите любой цвет палитрой (также можно позже в Настройках)."
+                                       FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                            <ColorPicker Color="{Binding AccentColorValue, Mode=TwoWay}" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Низ -->
+            <TextBlock Grid.Row="2" Text="Бесплатно · без платных подписок · ваши данные локально"
+                       FontSize="11" Foreground="{DynamicResource TextMuted}"
+                       HorizontalAlignment="Center" Margin="0,12,0,0" />
+
+        </Grid>
+    </Border>
+</UserControl>

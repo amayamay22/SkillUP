@@ -1,0 +1,79 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="using:Avalonia.Animation"
+             xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+             x:Class="SkillUp.Views.ShellView" FontSize="{Binding FontSize}"
+             x:DataType="vm:MainViewModel">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Grid x:Name="RootGrid" ColumnDefinitions="240,*">
+
+        <!-- ============ Sidebar ============ -->
+        <Border Grid.Column="0" Background="{DynamicResource Surface}"
+                IsVisible="{Binding ShowSidebar}"
+                BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,18">
+
+                <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="8,4,8,18">
+                    <TextBlock Text="SKILLUP" FontSize="22" FontWeight="Bold"
+                               Foreground="{DynamicResource Accent}" />
+                    <TextBlock Text="образовательная платформа" FontSize="11"
+                               Foreground="{DynamicResource TextMuted}" />
+                </StackPanel>
+
+                <!-- Выход из аккаунта (возврат на окно приветствия) -->
+                <Button Command="{Binding ToggleAuthCommand}" DockPanel.Dock="Top"
+                        Classes="accent" Content="Выйти"
+                        AutomationProperties.Name="Выйти"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Padding="14,11" Margin="8,0,8,14" />
+
+                <!-- Navigation -->
+                <ListBox Classes="nav" DockPanel.Dock="Top"
+                         AutomationProperties.Name="Навигация"
+                         ItemsSource="{Binding NavItems}"
+                         SelectedItem="{Binding SelectedNav, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Text="{Binding Icon}" Width="20" TextAlignment="Center"
+                                           VerticalAlignment="Center" FontSize="15" />
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+            </DockPanel>
+        </Border>
+
+        <!-- ============ Content ============ -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+
+            <Border Grid.Row="0" Background="{DynamicResource Surface}"
+                    BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1"
+                    Padding="28,16">
+                <TextBlock Text="{Binding PageTitle}" FontSize="16" FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </Border>
+
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <TransitioningContentControl x:Name="PageControl" Content="{Binding CurrentPage}"
+                                             HorizontalContentAlignment="Stretch"
+                                             VerticalContentAlignment="Stretch">
+                    <TransitioningContentControl.PageTransition>
+                        <a:PageSlide Duration="0:0:0.35" />
+                    </TransitioningContentControl.PageTransition>
+                </TransitioningContentControl>
+            </ScrollViewer>
+
+        </Grid>
+
+    </Grid>
+</UserControl>

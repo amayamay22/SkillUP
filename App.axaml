@@ -11,6 +11,8 @@
 
     <Application.Styles>
         <suki:SukiTheme ThemeColor="Blue" />
+        <!-- Тема для ColorPicker (иначе не найден ресурс 'ToBrushConverter' и др.) -->
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Simple/Simple.xaml" />
         <StyleInclude Source="avares://SkillUp/Themes/SkillUpTheme.axaml" />
     </Application.Styles>
 </Application>

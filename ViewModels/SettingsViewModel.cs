@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkillUp.Services;
@@ -19,6 +20,9 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _showSidebar;
     [ObservableProperty] private bool _reduceMotion;
     [ObservableProperty] private string _accentColor;
+    [ObservableProperty] private Color _accentColorValue;
+
+    private bool _syncingAccent;
 
     public string[] ThemeModes { get; } = { "Dark", "Light", "System" };
 
@@ -34,7 +38,17 @@ public partial class SettingsViewModel : ViewModelBase
         _showSidebar = _settings.Settings.ShowSidebar;
         _reduceMotion = _settings.Settings.ReduceMotion;
         _accentColor = _settings.Settings.AccentColor;
+        _accentColorValue = ParseColor(_accentColor, Color.Parse("#6366F1"));
         _settings.Changed += OnSettingsChanged;
+    }
+
+    private static Color ParseColor(string? value, Color fallback)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            try { return Color.Parse(value); } catch { /* invalid */ }
+        }
+        return fallback;
     }
 
     private void OnSettingsChanged()
@@ -45,6 +59,15 @@ public partial class SettingsViewModel : ViewModelBase
         ShowSidebar = s.ShowSidebar;
         ReduceMotion = s.ReduceMotion;
         AccentColor = s.AccentColor;
+        SyncAccentValueFromString(s.AccentColor);
+    }
+
+    private void SyncAccentValueFromString(string? accent)
+    {
+        if (_syncingAccent) return;
+        _syncingAccent = true;
+        try { AccentColorValue = ParseColor(accent, Color.Parse("#6366F1")); }
+        finally { _syncingAccent = false; }
     }
 
     // ---- тема ----
@@ -76,6 +99,15 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand] private void ToggleReduceMotion() => _settings.Update(s => s.ReduceMotion = !s.ReduceMotion);
     [RelayCommand] private void SetAccent(string color) => _settings.Update(s => s.AccentColor = color?.Trim() ?? string.Empty);
     [RelayCommand] private void ResetAccent() => SetAccent(string.Empty);
+
+    /// <summary>Выбор любого цвета в палитре (ColorPicker) -> сохранить как hex-акцент.</summary>
+    partial void OnAccentColorValueChanged(Color value)
+    {
+        if (_syncingAccent) return;
+
+        var hex = value.ToString(); // #AARRGGBB / #RRGGBB, Color.Parse это понимает
+        _settings.Update(s => s.AccentColor = hex);
+    }
 
     /// <summary>Сбросить все настройки к значениям по умолчанию.</summary>
     [RelayCommand]

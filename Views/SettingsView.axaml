@@ -58,7 +58,10 @@
 
                     <!-- Акцент -->
                     <StackPanel Spacing="6">
-                        <TextBlock Text="Акцентный цвет (hex, напр. #6366F1)" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock Text="Акцентный цвет — выбери любой в палитре или введи hex" Foreground="{DynamicResource TextSecondary}" />
+                        <!-- Палитра выбора любого цвета -->
+                        <ColorPicker Color="{Binding AccentColorValue, Mode=TwoWay}"
+                                     HorizontalAlignment="Left" Margin="0,4,0,4" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <TextBox Text="{Binding AccentColor, Mode=TwoWay}" PlaceholderText="#6366F1" Width="160" />
                             <Button Content="Применить" Command="{Binding SetAccentCommand}" CommandParameter="{Binding AccentColor}" />

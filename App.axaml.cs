@@ -24,9 +24,11 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // Сначала красивое окно приветствия; основное окно откроется после входа/регистрации.
+            // ОДНО цельное окно; внутри плавный переход приветствие <-> основной интерфейс.
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = new ShellViewModel(),
             };
         }
 
