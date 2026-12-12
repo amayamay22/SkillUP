@@ -30,6 +30,10 @@ public partial class CatalogViewModel : ViewModelBase
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
+    public int FoundCount => Courses.Count;
+    public bool HasCourses => Courses.Count > 0;
+    public bool IsEmpty => Courses.Count == 0;
+
     public CatalogViewModel()
     {
         Reload();
@@ -52,6 +56,10 @@ public partial class CatalogViewModel : ViewModelBase
         Courses.Clear();
         foreach (var c in _catalog.GetCourses(subjectId, userId, grade, SearchText))
             Courses.Add(c);
+
+        OnPropertyChanged(nameof(FoundCount));
+        OnPropertyChanged(nameof(HasCourses));
+        OnPropertyChanged(nameof(IsEmpty));
     }
 
     partial void OnSelectedSubjectChanged(Subject? value) => Reload();

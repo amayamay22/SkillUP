@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:a="using:Avalonia.Animation"
              xmlns:vm="using:SkillUp.ViewModels"
@@ -20,19 +20,53 @@
                 BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
             <DockPanel Margin="14,18">
 
-                <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="8,4,8,18">
-                    <TextBlock Text="SKILLUP" FontSize="22" FontWeight="Bold"
-                               Foreground="{DynamicResource Accent}" />
-                    <TextBlock Text="образовательная платформа" FontSize="11"
-                               Foreground="{DynamicResource TextMuted}" />
+                <!-- Логотип -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="6,2,6,20">
+                    <Border Width="38" Height="38" CornerRadius="12" Background="{DynamicResource AccentGradient}"
+                            BoxShadow="0 2 10 0 #4D6366F1">
+                        <TextBlock Text="S" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Text="SKILLUP" FontSize="19" FontWeight="Bold"
+                                   Foreground="{DynamicResource Accent}" />
+                        <TextBlock Text="учись. практикуйся. расти." FontSize="10"
+                                   Foreground="{DynamicResource TextMuted}" />
+                    </StackPanel>
                 </StackPanel>
 
-                <!-- Выход из аккаунта (возврат на окно приветствия) -->
+                <!-- Выход из аккаунта -->
                 <Button Command="{Binding ToggleAuthCommand}" DockPanel.Dock="Top"
-                        Classes="accent" Content="Выйти"
+                        Classes="soft" Content="Выйти"
                         AutomationProperties.Name="Выйти"
                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        Padding="14,11" Margin="8,0,8,14" />
+                        Padding="14,10" Margin="6,0,6,16" />
+
+                <!-- Карточка пользователя (внизу) -->
+                <TextBlock DockPanel.Dock="Bottom" Text="SKILLUP · v1.0" FontSize="10"
+                           Foreground="{DynamicResource TextMuted}"
+                           HorizontalAlignment="Center" Margin="0,10,0,0" />
+
+                <Border DockPanel.Dock="Bottom" Classes="userCard" Margin="4,4,4,0"
+                        IsVisible="{Binding IsAuthenticated}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Width="34" Height="34" CornerRadius="17"
+                                Background="{DynamicResource AccentGradient}">
+                            <TextBlock Text="{Binding CurrentUserInitials}" FontSize="12" FontWeight="Bold"
+                                       Foreground="#FFFFFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="{Binding CurrentUserName}" FontSize="12" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding CurrentUserSubtitle}" FontSize="10"
+                                       Foreground="{DynamicResource TextMuted}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <TextBlock DockPanel.Dock="Top" Text="МЕНЮ" Classes="eyebrow" Margin="12,0,0,6" />
 
                 <!-- Navigation -->
                 <ListBox Classes="nav" DockPanel.Dock="Top"
@@ -58,9 +92,31 @@
 
             <Border Grid.Row="0" Background="{DynamicResource Surface}"
                     BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1"
-                    Padding="28,16">
-                <TextBlock Text="{Binding PageTitle}" FontSize="16" FontWeight="SemiBold"
-                           VerticalAlignment="Center" />
+                    Padding="28,14">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Border Width="3" Height="16" CornerRadius="2" VerticalAlignment="Center"
+                                Background="{DynamicResource AccentGradient}" />
+                        <TextBlock Text="{Binding PageTitle}" FontSize="16" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                                VerticalAlignment="Center" IsVisible="{Binding IsAuthenticated}">
+                        <StackPanel Spacing="0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CurrentUserName}" FontSize="12" FontWeight="SemiBold"
+                                       HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding CurrentUserSubtitle}" FontSize="10"
+                                       Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" />
+                        </StackPanel>
+                        <Border Width="32" Height="32" CornerRadius="16"
+                                Background="{DynamicResource AccentGradient}">
+                            <TextBlock Text="{Binding CurrentUserInitials}" FontSize="11" FontWeight="Bold"
+                                       Foreground="#FFFFFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

@@ -7,6 +7,8 @@ namespace SkillUp.Services;
 /// </summary>
 public sealed class DatabaseService
 {
+    private const string SeedContentCompletedKey = "SeedContentCompleted";
+
     public static DatabaseService Instance { get; } = new();
 
     public string DbPath { get; }
@@ -37,8 +39,12 @@ public sealed class DatabaseService
         CreateSchema(conn);
         SeedIfEmpty(conn);
         // Этап: полноценные учебные материалы для встроенных уроков/курсов (и для уже существующей БД).
-        // Аддитивно: больше предметов + по 5 курсов на предмет (без дублей, без удаления).
-        SeedContent(conn);
+        // Аддитивно при первом заполнении; удалённые пользователем курсы потом не восстанавливаем.
+        if (!MetadataFlag(conn, SeedContentCompletedKey))
+        {
+            SeedContent(conn);
+            SetMetadataFlag(conn, SeedContentCompletedKey);
+        }
 
         // Аддитивно: больше достижений (без дублей по Code, без удаления).
         SeedAchievementsContent(conn);
@@ -149,6 +155,11 @@ public sealed class DatabaseService
             Icon        TEXT NOT NULL DEFAULT '★'
         );
 
+        CREATE TABLE IF NOT EXISTS AppMetadata (
+            Key   TEXT PRIMARY KEY,
+            Value TEXT NOT NULL DEFAULT ''
+        );
+
         CREATE TABLE IF NOT EXISTS UserAchievements (
             Id            INTEGER PRIMARY KEY AUTOINCREMENT,
             UserId        INTEGER NOT NULL REFERENCES Users(Id) ON DELETE CASCADE,
@@ -189,7 +200,7 @@ public sealed class DatabaseService
         }
 
         // Курсы/уроки/тесты
-        if (Count(conn, "Courses") == 0)
+        if (Count(conn, "Courses") == 0 && !MetadataFlag(conn, SeedContentCompletedKey))
         {
             SeedCourses(conn);
         }
@@ -206,6 +217,25 @@ public sealed class DatabaseService
         using var cmd = conn.CreateCommand();
         cmd.CommandText = $"SELECT COUNT(*) FROM {table}";
         return (long)cmd.ExecuteScalar()!;
+    }
+
+    private static bool MetadataFlag(SqliteConnection conn, string key)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT Value FROM AppMetadata WHERE Key=$key LIMIT 1";
+        cmd.Parameters.AddWithValue("$key", key);
+        return Convert.ToString(cmd.ExecuteScalar()) == "1";
+    }
+
+    private static void SetMetadataFlag(SqliteConnection conn, string key)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            INSERT INTO AppMetadata (Key, Value) VALUES ($key, '1')
+            ON CONFLICT(Key) DO UPDATE SET Value='1';
+            """;
+        cmd.Parameters.AddWithValue("$key", key);
+        cmd.ExecuteNonQuery();
     }
 
     private static void InsertSubjects(SqliteConnection conn)

@@ -9,8 +9,12 @@
         <StackPanel Margin="28" Spacing="18">
 
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
-                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center"
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                    <TextBlock Text="Отмечайте прогресс и открывайте новые награды."
+                               Classes="muted" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="soft" Content="Обновить" VerticalAlignment="Center"
                         Command="{Binding RefreshCommand}" IsVisible="{Binding IsAuthenticated}" />
             </Grid>
 
@@ -21,15 +25,22 @@
 
             <!-- Прогресс по ачивкам -->
             <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
-                <StackPanel Spacing="6">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Получено достижений" Foreground="{DynamicResource TextSecondary}" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding EarnedCount, StringFormat={}{0}}"
-                                   Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                    </Grid>
-                    <TextBlock Text="{Binding TotalCount, StringFormat={}из {0}}" Foreground="{DynamicResource TextMuted}" />
-                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="iconTile" Width="52" Height="52" CornerRadius="16">
+                        <TextBlock Text="&#x2605;" FontSize="22" Foreground="{DynamicResource Accent}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="16,0" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="Получено достижений" Classes="muted" />
+                        <TextBlock Text="{Binding TotalCount, StringFormat={}из {0} возможных}"
+                                   Classes="caption" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="90">
+                        <TextBlock Text="{Binding EarnedCount}" FontSize="30" FontWeight="Bold"
+                                   Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" />
+                        <TextBlock Text="получено" Classes="caption" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <!-- Все достижения -->
@@ -51,7 +62,7 @@
                                 </StackPanel>
                                 <!-- Статус -->
                                 <Border CornerRadius="999" Padding="10,4" HorizontalAlignment="Left"
-                                        Background="{DynamicResource AccentSoft}" IsVisible="{Binding IsEarned}">
+                                        Background="{DynamicResource SuccessSoft}" IsVisible="{Binding IsEarned}">
                                     <TextBlock Text="✓ Получено" Foreground="{DynamicResource Success}" FontWeight="SemiBold" />
                                 </Border>
                                 <TextBlock Text="Ещё не получено" Foreground="{DynamicResource TextMuted}"

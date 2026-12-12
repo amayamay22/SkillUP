@@ -36,6 +36,42 @@ public partial class MainViewModel : ViewModelBase
 
     public string LoginButtonText => IsAuthenticated ? "Выйти" : "Войти";
 
+    // ---- Данные пользователя для шапки и боковой панели ----
+    public string CurrentUserName => AuthService.Instance.CurrentUser?.Name ?? string.Empty;
+
+    public string CurrentUserInitials => BuildInitials(CurrentUserName);
+
+    public string CurrentUserRoleLabel =>
+        AuthService.Instance.CurrentUser?.Role == UserRole.Teacher ? "Преподаватель" : "Ученик";
+
+    public string CurrentUserSubtitle
+    {
+        get
+        {
+            var user = AuthService.Instance.CurrentUser;
+            if (user is null) return string.Empty;
+            var role = user.Role == UserRole.Teacher ? "Преподаватель" : "Ученик";
+            return user.Grade is int grade ? $"{role} · {grade} класс" : role;
+        }
+    }
+
+    private static string BuildInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1)
+            return parts[0].Substring(0, 1).ToUpperInvariant();
+        return string.Concat(parts[0].Substring(0, 1), parts[1].Substring(0, 1)).ToUpperInvariant();
+    }
+
+    private void RaiseUserInfo()
+    {
+        OnPropertyChanged(nameof(CurrentUserName));
+        OnPropertyChanged(nameof(CurrentUserInitials));
+        OnPropertyChanged(nameof(CurrentUserRoleLabel));
+        OnPropertyChanged(nameof(CurrentUserSubtitle));
+    }
+
     /// <summary>Размер текста окна (базовый 14 * FontScale).</summary>
     public double FontSize => 14.0 * FontScale;
 
@@ -92,7 +128,11 @@ public partial class MainViewModel : ViewModelBase
         NavigateTo(page, title);
     }
 
-    partial void OnIsAuthenticatedChanged(bool value) => OnPropertyChanged(nameof(LoginButtonText));
+    partial void OnIsAuthenticatedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(LoginButtonText));
+        RaiseUserInfo();
+    }
 
     private void OnSettingsChanged()
     {
@@ -105,6 +145,7 @@ public partial class MainViewModel : ViewModelBase
     private void OnAuthChanged()
     {
         IsAuthenticated = AuthService.Instance.IsAuthenticated;
+        RaiseUserInfo();
 
         if (IsAuthenticated)
         {

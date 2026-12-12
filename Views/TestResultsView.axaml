@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
              xmlns:svc="using:SkillUp.Services"
+             x:Name="Root"
              x:Class="SkillUp.Views.TestResultsView"
              x:DataType="vm:TestResultsViewModel"
              x:CompileBindings="False">
@@ -64,11 +65,76 @@
                                            Text="{Binding Result.Score, StringFormat={}{0} балл(ов)}" />
                                 <TextBlock Foreground="{DynamicResource TextMuted}"
                                            Text="{Binding Result.TakenAt, StringFormat={}{0:dd.MM.yyyy HH:mm}}" />
+                                <Button Content="Разбор по вопросам"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,8,0,0"
+                                        Command="{Binding #Root.DataContext.ShowDetailsCommand}"
+                                        CommandParameter="{Binding}" />
                             </StackPanel>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <!-- Разбор сохранённой попытки по каждому вопросу -->
+            <Border Classes="card" IsVisible="{Binding HasSelectedResult}">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Разбор попытки" FontSize="18" FontWeight="Bold" />
+                            <TextBlock Text="{Binding SelectedResult.TestTitle}"
+                                       FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SelectedResult.CourseTitle}"
+                                       Foreground="{DynamicResource Accent}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Закрыть" VerticalAlignment="Top"
+                                Command="{Binding ClearDetailsCommand}" />
+                    </Grid>
+
+                    <TextBlock Text="{Binding SelectedSummary}" Foreground="{DynamicResource TextSecondary}" />
+                    <TextBlock Text="{Binding SelectedResult.Result.Percent, StringFormat={}{0:0.#}%}"
+                               Foreground="{DynamicResource TextMuted}" />
+
+                    <ItemsControl ItemsSource="{Binding SelectedQuestionResults}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="svc:QuestionResult">
+                                <Border Classes="card" Padding="12">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Question.Text}"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Grid.Column="1" Text="✓ Верно"
+                                                       Foreground="{DynamicResource Accent}"
+                                                       IsVisible="{Binding IsCorrect}"
+                                                       VerticalAlignment="Top" />
+                                            <TextBlock Grid.Column="1" Text="✗ Неверно"
+                                                       Foreground="{DynamicResource Danger}"
+                                                       IsVisible="{Binding !IsCorrect}"
+                                                       VerticalAlignment="Top" />
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,4,0,0">
+                                            <StackPanel Grid.Column="0" Spacing="4">
+                                                <TextBlock Text="Ваш ответ" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="{Binding UserAnswerDisplay}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="4">
+                                                <TextBlock Text="Правильный ответ" Foreground="{DynamicResource TextSecondary}" />
+                                                <TextBlock Text="{Binding CorrectAnswerDisplay}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
 
             <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
 

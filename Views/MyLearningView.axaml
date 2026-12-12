@@ -7,9 +7,14 @@
     <ScrollViewer>
         <StackPanel Margin="28" Spacing="18">
 
+            <!-- ===== Заголовок ===== -->
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
-                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center"
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                    <TextBlock Text="Курсы, на которые вы записаны, и ваш прогресс по ним."
+                               Classes="muted" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="soft" Content="Обновить" VerticalAlignment="Center"
                         Command="{Binding RefreshCommand}" IsVisible="{Binding IsAuthenticated}" />
             </Grid>
 
@@ -18,31 +23,57 @@
                 <StackPanel Spacing="10">
                     <TextBlock Text="Войдите в аккаунт" FontSize="18" FontWeight="SemiBold" />
                     <TextBlock Text="Здесь появятся курсы, на которые вы записаны, и ваш прогресс."
-                               Foreground="{DynamicResource TextSecondary}" />
+                               Classes="muted" />
                 </StackPanel>
             </Border>
 
-            <!-- Итоги -->
+            <!-- ===== Итоги ===== -->
             <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
-                <StackPanel Spacing="8">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Записанные курсы и прогресс" Foreground="{DynamicResource TextSecondary}" />
-                        <TextBlock Grid.Column="1" Text="{Binding ProgressPercent, StringFormat={}{0:0}%}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                    </Grid>
-                    <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" />
-                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="9" VerticalAlignment="Center" Margin="0,0,20,0">
+                        <TextBlock Text="Записанные курсы и прогресс" Classes="muted" />
+                        <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" />
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="Курсов:" FontSize="12" Classes="muted" />
+                            <TextBlock Text="{Binding EnrolledCourses}" FontSize="12"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
+                            <TextBlock Text="·" FontSize="12" Classes="muted" />
+                            <TextBlock Text="{Binding CompletedLessons}" FontSize="12"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
+                            <TextBlock Text=" из " FontSize="12" Classes="muted" />
+                            <TextBlock Text="{Binding TotalLessons}" FontSize="12" Classes="muted" />
+                            <TextBlock Text=" уроков пройдено" FontSize="12" Classes="muted" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" MinWidth="110" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0}%}"
+                                   FontSize="30" FontWeight="Bold" Foreground="{DynamicResource Accent}"
+                                   HorizontalAlignment="Right" />
+                        <TextBlock Text="пройдено" Classes="caption" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Grid>
             </Border>
 
-            <!-- Пустое состояние -->
-            <Border Classes="card" IsVisible="{Binding IsEmpty}">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Вы пока ни на что не записаны." FontWeight="SemiBold" />
-                    <TextBlock Text="Запишитесь на курс в каталоге — он появится здесь." Foreground="{DynamicResource TextSecondary}" />
-                    <Button Classes="accent" Content="Перейти в каталог" HorizontalAlignment="Left"
+            <!-- ===== Пустое состояние ===== -->
+            <Border Classes="card emptyState" IsVisible="{Binding IsEmpty}">
+                <StackPanel Spacing="12" HorizontalAlignment="Center">
+                    <Border Width="56" Height="56" CornerRadius="18"
+                            Background="{DynamicResource AccentSoft}"
+                            BorderBrush="{DynamicResource AccentLine}" BorderThickness="1"
+                            HorizontalAlignment="Center">
+                        <TextBlock Text="&#x25B6;" FontSize="22" Foreground="{DynamicResource Accent}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Вы пока ни на что не записаны." FontSize="16" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Запишитесь на курс в каталоге — он появится здесь."
+                               Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
+                    <Button Classes="accent" Content="Перейти в каталог" HorizontalAlignment="Center"
                             Command="{Binding OpenCatalogCommand}" />
                 </StackPanel>
             </Border>
 
+            <!-- ===== Курсы ===== -->
             <ItemsControl ItemsSource="{Binding Courses}" x:Name="CoursesList" IsVisible="{Binding HasCourses}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
@@ -50,24 +81,38 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Classes="card">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="4,*,Auto">
+                                <Border Classes="stripe" />
+
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="7">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <TextBlock Text="{Binding SubjectName}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
                                         <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
                                         <TextBlock Text="{Binding GradeLabel}" Foreground="{DynamicResource TextSecondary}" />
                                     </StackPanel>
                                     <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding Topic}" Foreground="{DynamicResource TextSecondary}" />
-                                    <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" Margin="0,4,0,0" />
-                                    <TextBlock Foreground="{DynamicResource TextMuted}"
-                                               Text="{Binding ProgressPercent, StringFormat={}{0:0}%} пройдено" />
+                                    <TextBlock Text="{Binding Topic}" Classes="muted" />
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                                        <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100"
+                                                     VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Margin="12,0,0,0"
+                                                   Text="{Binding ProgressPercent, StringFormat={}{0:0}%}"
+                                                   Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Spacing="0">
+                                        <TextBlock Text="{Binding CompletedLessons}" Classes="caption" />
+                                        <TextBlock Text=" из " Classes="caption" />
+                                        <TextBlock Text="{Binding TotalLessons}" Classes="caption" />
+                                        <TextBlock Text=" уроков пройдено" Classes="caption" />
+                                    </StackPanel>
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0">
+
+                                <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center"
+                                            HorizontalAlignment="Right" Margin="16,0,0,0">
                                     <Button Classes="accent" Content="Открыть курс"
                                             Command="{Binding #CoursesList.DataContext.OpenCourseCommand}"
                                             CommandParameter="{Binding CourseId}" />
-                                    <Button Content="Отписаться"
+                                    <Button Classes="soft" Content="Отписаться"
                                             Command="{Binding #CoursesList.DataContext.UnenrollCommand}"
                                             CommandParameter="{Binding CourseId}" />
                                 </StackPanel>

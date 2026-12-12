@@ -68,11 +68,18 @@
                     <TextBlock Text="Редактировать курс" FontSize="17" FontWeight="SemiBold" />
                     <TextBox Text="{Binding SelectedCourse.Title, Mode=TwoWay}" PlaceholderText="Название" />
                     <TextBox Text="{Binding SelectedCourse.Description, Mode=TwoWay}" PlaceholderText="Описание" TextWrapping="Wrap" />
+                    <ComboBox ItemsSource="{Binding Subjects}"
+                              SelectedValue="{Binding SelectedCourse.SubjectId, Mode=TwoWay}"
+                              SelectedValueBinding="{Binding Id}"
+                              DisplayMemberBinding="{Binding Name}"
+                              HorizontalAlignment="Left"
+                              MinWidth="200" />
                     <Grid ColumnDefinitions="*,*">
                         <TextBox Grid.Column="0" Text="{Binding SelectedCourse.Topic, Mode=TwoWay}" PlaceholderText="Тема" Margin="0,0,6,0" />
                         <TextBox Grid.Column="1" Text="{Binding SelectedCourse.Grade, Mode=TwoWay}" PlaceholderText="Класс" Margin="6,0,0,0" />
                     </Grid>
                     <Button Content="Сохранить курс" Command="{Binding UpdateCourseCommand}" HorizontalAlignment="Left" />
+                    <Button Classes="danger" Content="Удалить курс" Command="{Binding DeleteCourseCommand}" HorizontalAlignment="Left" />
                 </StackPanel>
             </Border>
 
@@ -99,6 +106,9 @@
                                         <TextBox Text="{Binding Content, Mode=TwoWay}" TextWrapping="Wrap" MinHeight="50" />
                                         <Button Content="Сохранить урок"
                                                 Command="{Binding $parent[ItemsControl].DataContext.UpdateLessonCommand}"
+                                                CommandParameter="{Binding}" HorizontalAlignment="Left" />
+                                        <Button Classes="danger" Content="Удалить урок"
+                                                Command="{Binding $parent[ItemsControl].DataContext.DeleteLessonCommand}"
                                                 CommandParameter="{Binding}" HorizontalAlignment="Left" />
                                     </StackPanel>
                                 </Border>
@@ -134,6 +144,27 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
+                    <!-- Редактирование выбранного теста -->
+                    <StackPanel Spacing="8" IsVisible="{Binding HasSelectedTest}">
+                        <TextBlock Text="Редактировать тест" FontWeight="SemiBold" />
+                        <TextBox Text="{Binding EditTestTitle, Mode=TwoWay}" PlaceholderText="Название теста" />
+                        <TextBox Text="{Binding EditTestDescription, Mode=TwoWay}" PlaceholderText="Описание" TextWrapping="Wrap" MinHeight="50" />
+                        <Grid ColumnDefinitions="*,*">
+                            <TextBox Grid.Column="0" Text="{Binding EditTestPassingScore, Mode=TwoWay}" PlaceholderText="Проходной %" Margin="0,0,6,0" />
+                            <TextBox Grid.Column="1" Text="{Binding EditTestTimeLimit, Mode=TwoWay}" PlaceholderText="Лимит мин (0=нет)" Margin="6,0,0,0" />
+                        </Grid>
+                        <ComboBox ItemsSource="{Binding LessonChoices}"
+                                  SelectedValue="{Binding EditTestLessonId, Mode=TwoWay}"
+                                  SelectedValueBinding="{Binding Id}"
+                                  DisplayMemberBinding="{Binding Title}"
+                                  HorizontalAlignment="Left"
+                                  MinWidth="220" />
+                        <Grid ColumnDefinitions="Auto,Auto">
+                            <Button Content="Сохранить тест" Command="{Binding UpdateTestCommand}" Margin="0,0,6,0" />
+                            <Button Grid.Column="1" Classes="danger" Content="Удалить тест" Command="{Binding DeleteTestCommand}" />
+                        </Grid>
+                    </StackPanel>
+
                     <!-- Новый вопрос -->
                     <StackPanel Spacing="8" IsVisible="{Binding HasSelectedTest}">
                         <TextBlock Text="Добавить вопрос" FontWeight="SemiBold" />
@@ -145,6 +176,39 @@
                             <TextBox Grid.Column="1" Text="{Binding NewQuestionPoints, Mode=TwoWay}" PlaceholderText="Баллы" Margin="6,0,0,0" />
                         </Grid>
                         <Button Classes="accent" Content="Добавить вопрос" Command="{Binding CreateQuestionCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <!-- Редактирование существующих вопросов -->
+                    <StackPanel Spacing="10" IsVisible="{Binding HasSelectedTest}">
+                        <TextBlock Text="Вопросы теста" FontWeight="SemiBold" />
+                        <ItemsControl ItemsSource="{Binding Questions}" x:Name="QuestionsList">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:Question">
+                                    <Border Classes="card" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <TextBox Text="{Binding Text, Mode=TwoWay}" PlaceholderText="Текст вопроса" TextWrapping="Wrap" />
+                                            <ComboBox ItemsSource="{Binding #QuestionsList.DataContext.QuestionTypes}"
+                                                      SelectedItem="{Binding Type, Mode=TwoWay}" HorizontalAlignment="Left" MinWidth="180" />
+                                            <TextBox Text="{Binding OptionsJson, Mode=TwoWay}" PlaceholderText="Варианты JSON" TextWrapping="Wrap" />
+                                            <TextBox Text="{Binding CorrectAnswer, Mode=TwoWay}" PlaceholderText="Правильный (индекс/JSON/текст)" TextWrapping="Wrap" />
+                                            <Grid ColumnDefinitions="*,*">
+                                                <TextBox Grid.Column="0" Text="{Binding Points, Mode=TwoWay}" PlaceholderText="Баллы" Margin="0,0,6,0" />
+                                                <TextBox Grid.Column="1" Text="{Binding Order, Mode=TwoWay}" PlaceholderText="Порядок" Margin="6,0,0,0" />
+                                            </Grid>
+                                            <Grid ColumnDefinitions="Auto,Auto">
+                                                <Button Content="Сохранить вопрос"
+                                                        Command="{Binding #QuestionsList.DataContext.UpdateQuestionCommand}"
+                                                        CommandParameter="{Binding}" Margin="0,0,6,0" />
+                                                <Button Grid.Column="1" Classes="danger" Content="Удалить вопрос"
+                                                        Command="{Binding #QuestionsList.DataContext.DeleteQuestionCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
                 </StackPanel>
             </Border>

@@ -6,25 +6,67 @@
              x:DataType="vm:CatalogViewModel"
              x:CompileBindings="False">
     <ScrollViewer>
-        <StackPanel Margin="28" Spacing="16">
+        <StackPanel Margin="28" Spacing="18">
 
-            <TextBlock Text="{Binding Heading}" FontSize="22" FontWeight="SemiBold" />
+            <!-- ===== Заголовок ===== -->
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+                    <TextBlock Text="Подберите курс по предмету, классу или ключевому слову."
+                               Classes="muted" />
+                </StackPanel>
+                <Border Grid.Column="1" Classes="pill">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding FoundCount}" FontSize="12" FontWeight="Bold"
+                                   Foreground="{DynamicResource Accent}" />
+                        <TextBlock Text="найдено" FontSize="12" Foreground="{DynamicResource Accent}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
 
-            <!-- Фильтры -->
-            <StackPanel Orientation="Horizontal" Spacing="10">
-                <ComboBox ItemsSource="{Binding Subjects}"
-                          SelectedItem="{Binding SelectedSubject, Mode=TwoWay}"
-                          DisplayMemberBinding="{Binding Name}"
-                          MinWidth="200" />
-                <ComboBox ItemsSource="{Binding Grades}"
-                          SelectedItem="{Binding SelectedGrade, Mode=TwoWay}"
-                          MinWidth="120" />
-                <TextBox Text="{Binding SearchText, Mode=TwoWay}"
-                         PlaceholderText="Поиск по курсам..." MinWidth="220" />
-            </StackPanel>
+            <!-- ===== Фильтры ===== -->
+            <Border Classes="card" Padding="16">
+                <Grid ColumnDefinitions="2*,Auto,3*">
+                    <StackPanel Spacing="6" Margin="0,0,8,0">
+                        <TextBlock Text="ПРЕДМЕТ" Classes="eyebrow" />
+                        <ComboBox ItemsSource="{Binding Subjects}"
+                                  SelectedItem="{Binding SelectedSubject, Mode=TwoWay}"
+                                  DisplayMemberBinding="{Binding Name}"
+                                  HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="6" Margin="8,0">
+                        <TextBlock Text="КЛАСС" Classes="eyebrow" />
+                        <ComboBox ItemsSource="{Binding Grades}"
+                                  SelectedItem="{Binding SelectedGrade, Mode=TwoWay}"
+                                  MinWidth="110" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="6" Margin="8,0,0,0">
+                        <TextBlock Text="ПОИСК" Classes="eyebrow" />
+                        <TextBox Text="{Binding SearchText, Mode=TwoWay}"
+                                 PlaceholderText="Название, тема или описание..." />
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-            <!-- Карточки курсов -->
-            <ItemsControl ItemsSource="{Binding Courses}">
+            <!-- ===== Пусто ===== -->
+            <Border Classes="card emptyState" IsVisible="{Binding IsEmpty}">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <Border Width="52" Height="52" CornerRadius="16"
+                            Background="{DynamicResource AccentSoft}"
+                            BorderBrush="{DynamicResource AccentLine}" BorderThickness="1"
+                            HorizontalAlignment="Center">
+                        <TextBlock Text="&#x2315;" FontSize="22" Foreground="{DynamicResource Accent}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Ничего не найдено" FontSize="16" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Попробуйте изменить предмет, класс или поисковый запрос."
+                               Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== Карточки курсов ===== -->
+            <ItemsControl ItemsSource="{Binding Courses}" IsVisible="{Binding HasCourses}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Spacing="12" />
@@ -32,49 +74,51 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="svc:CourseListItem">
-                        <Border Classes="card" Margin="0">
-                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
-                                <!-- Заголовок -->
-                                <TextBlock Grid.Column="0" Grid.Row="0" Text="{Binding Course.Title}"
-                                           FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <Border Classes="card">
+                            <Grid ColumnDefinitions="4,*,Auto">
+                                <Border Classes="stripe" />
+
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="6">
+                                    <!-- Предмет + класс + тема -->
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding SubjectName}" FontSize="12"
+                                                   Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                                        <TextBlock Text="•" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                        <TextBlock Text="{Binding GradeLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                                        <TextBlock Text="•" FontSize="12" Foreground="{DynamicResource TextMuted}" />
+                                        <TextBlock Text="{Binding Course.Topic}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                                    </StackPanel>
+
+                                    <!-- Заголовок -->
+                                    <TextBlock Text="{Binding Course.Title}"
+                                               FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+                                    <!-- Описание -->
+                                    <TextBlock Text="{Binding Course.Description}" FontSize="13"
+                                               Classes="muted" TextWrapping="Wrap" />
+
+                                    <!-- Действия -->
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+                                        <Button Content="Открыть курс"
+                                                Command="{Binding $parent[ItemsControl].DataContext.OpenCourseCommand}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Classes="accent" Content="Записаться"
+                                                Command="{Binding $parent[ItemsControl].DataContext.EnrollCommand}"
+                                                CommandParameter="{Binding}"
+                                                IsVisible="{Binding !IsEnrolled}" />
+                                        <Button Classes="soft" Content="Отписаться"
+                                                Command="{Binding $parent[ItemsControl].DataContext.UnenrollCommand}"
+                                                CommandParameter="{Binding}"
+                                                IsVisible="{Binding IsEnrolled}" />
+                                    </StackPanel>
+                                </StackPanel>
+
                                 <!-- Бейдж записи -->
-                                <Border Grid.Column="1" Grid.Row="0" Background="{DynamicResource AccentSoft}"
-                                        CornerRadius="8" Padding="10,4" VerticalAlignment="Top"
+                                <Border Grid.Column="2" Classes="pill" VerticalAlignment="Top"
                                         IsVisible="{Binding IsEnrolled}">
-                                    <TextBlock Text="Вы записаны" FontSize="11" Foreground="{DynamicResource Accent}" />
-                                </Border>
-
-                                <!-- Предмет + класс + тема -->
-                                <StackPanel Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"
-                                            Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
-                                    <TextBlock Text="{Binding SubjectName}" FontSize="12"
+                                    <TextBlock Text="✓ В обучении" FontSize="11"
                                                Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                                    <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
-                                    <TextBlock Text="{Binding GradeLabel}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
-                                    <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
-                                    <TextBlock Text="{Binding Course.Topic}" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
-                                </StackPanel>
-
-                                <!-- Описание -->
-                                <TextBlock Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="2"
-                                           Text="{Binding Course.Description}" FontSize="13"
-                                           Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,8,0,0" />
-
-                                <!-- Действия -->
-                                <StackPanel Grid.Column="1" Grid.Row="3" Orientation="Horizontal" Spacing="8"
-                                            Margin="0,14,0,0" HorizontalAlignment="Right">
-                                    <Button Content="Открыть курс"
-                                            Command="{Binding $parent[ItemsControl].DataContext.OpenCourseCommand}"
-                                            CommandParameter="{Binding}" />
-                                    <Button Classes="accent" Content="Записаться"
-                                            Command="{Binding $parent[ItemsControl].DataContext.EnrollCommand}"
-                                            CommandParameter="{Binding}"
-                                            IsVisible="{Binding !IsEnrolled}" />
-                                    <Button Content="Отписаться"
-                                            Command="{Binding $parent[ItemsControl].DataContext.UnenrollCommand}"
-                                            CommandParameter="{Binding}"
-                                            IsVisible="{Binding IsEnrolled}" />
-                                </StackPanel>
+                                </Border>
                             </Grid>
                         </Border>
                     </DataTemplate>

@@ -86,9 +86,15 @@ public sealed class SettingsService
         {
             try
             {
-                var brush = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(Settings.AccentColor));
+                var color = Avalonia.Media.Color.Parse(Settings.AccentColor);
+                var brush = new Avalonia.Media.SolidColorBrush(color);
                 app.Resources["Accent"] = brush;
                 app.Resources["AccentHover"] = brush;
+                // Полупрозрачные оттенки акцента (формат Avalonia — #AARRGGBB).
+                app.Resources["AccentSoft"] = new Avalonia.Media.SolidColorBrush(
+                    Avalonia.Media.Color.FromArgb(0x26, color.R, color.G, color.B));
+                app.Resources["AccentLine"] = new Avalonia.Media.SolidColorBrush(
+                    Avalonia.Media.Color.FromArgb(0x59, color.R, color.G, color.B));
             }
             catch { /* неверный цвет — оставляем тему */ }
         }

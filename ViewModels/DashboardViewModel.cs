@@ -39,6 +39,18 @@ public partial class DashboardViewModel : ViewModelBase
         ? "Добро пожаловать в SKILLUP"
         : $"Добро пожаловать, {UserName}!";
 
+    public string ProgressHint => TotalLessons <= 0
+        ? "Уроки ещё не начаты"
+        : $"{CompletedLessons} из {TotalLessons} уроков пройдено";
+
+    public string TestsHint => TestsTaken == 0
+        ? "пока нет попыток"
+        : $"сдано {TestsPassed} из {TestsTaken}";
+
+    public string AchievementsHint => AchievementsTotal == 0
+        ? "пока нет достижений"
+        : $"из {AchievementsTotal} возможных";
+
     public DashboardViewModel()
     {
         _isAuthenticated = AuthService.Instance.IsAuthenticated;
@@ -133,5 +145,8 @@ public partial class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasCourses));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(Greeting));
+        OnPropertyChanged(nameof(ProgressHint));
+        OnPropertyChanged(nameof(TestsHint));
+        OnPropertyChanged(nameof(AchievementsHint));
     }
 }

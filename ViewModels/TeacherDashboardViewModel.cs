@@ -8,9 +8,9 @@ namespace SkillUp.ViewModels;
 
 /// <summary>
 /// Этап 7 — демонстрационная панель преподавателя (локально).
-/// Роль Teacher. CRUD курсов/уроков/тестов/вопросов (создание/редактирование),
+/// Роль Teacher. CRUD курсов/уроков/тестов/вопросов,
 /// управление материалами, просмотр результатов учеников и списка записанных.
-/// Без удаления (безопасность; v1 демо). Без изменений схемы.
+/// Без изменений схемы.
 /// </summary>
 public partial class TeacherDashboardViewModel : ViewModelBase
 {
@@ -42,6 +42,13 @@ public partial class TeacherDashboardViewModel : ViewModelBase
     [ObservableProperty] private int _newTestPassing = 60;
     [ObservableProperty] private int _newTestTimeLimit;
 
+    // ---- редактирование теста ----
+    [ObservableProperty] private string _editTestTitle = string.Empty;
+    [ObservableProperty] private string _editTestDescription = string.Empty;
+    [ObservableProperty] private int _editTestTimeLimit;
+    [ObservableProperty] private int _editTestPassingScore = 60;
+    [ObservableProperty] private int? _editTestLessonId;
+
     // ---- новый вопрос ----
     [ObservableProperty] private string _newQuestionText = string.Empty;
     [ObservableProperty] private QuestionType _newQuestionType = QuestionType.SingleChoice;
@@ -52,6 +59,7 @@ public partial class TeacherDashboardViewModel : ViewModelBase
     public ObservableCollection<Course> Courses { get; } = new();
     public ObservableCollection<Subject> Subjects { get; } = new();
     public ObservableCollection<Lesson> Lessons { get; } = new();
+    public ObservableCollection<LessonChoice> LessonChoices { get; } = new();
     public ObservableCollection<TestListItem> Tests { get; } = new();
     public ObservableCollection<Question> Questions { get; } = new();
     public ObservableCollection<StudentResult> Results { get; } = new();
@@ -90,9 +98,14 @@ public partial class TeacherDashboardViewModel : ViewModelBase
             foreach (var s in _teacher.GetSubjects()) Subjects.Add(s);
             if (NewCourseSubjectId == 0 && Subjects.Count > 0) NewCourseSubjectId = Subjects[0].Id;
 
+            int? selectedCourseId = SelectedCourse?.Id;
             Courses.Clear();
             if (IsTeacher)
                 foreach (var c in _teacher.GetCourses()) Courses.Add(c);
+
+            SelectedCourse = selectedCourseId is null
+                ? null
+                : Courses.FirstOrDefault(c => c.Id == selectedCourseId.Value);
 
             ReloadSelected();
         }
@@ -105,18 +118,61 @@ public partial class TeacherDashboardViewModel : ViewModelBase
     private void ReloadSelected()
     {
         Lessons.Clear(); Tests.Clear(); Questions.Clear(); Results.Clear(); EnrolledStudents.Clear();
+        LessonChoices.Clear();
 
-        if (SelectedCourse is null) { SelectedTestId = 0; return; }
+        if (SelectedCourse is null)
+        {
+            SelectedTestId = 0;
+            ClearTestEditor();
+            return;
+        }
 
         foreach (var l in _teacher.GetLessons(SelectedCourse.Id)) Lessons.Add(l);
         foreach (var t in _teacher.GetTests(SelectedCourse.Id)) Tests.Add(t);
         foreach (var s in _teacher.GetEnrolledStudents(SelectedCourse.Id)) EnrolledStudents.Add(s);
+
+        LessonChoices.Add(new LessonChoice(null, "Без урока"));
+        foreach (var l in Lessons) LessonChoices.Add(new LessonChoice(l.Id, l.Title));
 
         if (SelectedTestId != 0)
         {
             foreach (var q in _teacher.GetQuestions(SelectedTestId)) Questions.Add(q);
             foreach (var r in _teacher.GetResultsForTest(SelectedTestId)) Results.Add(r);
         }
+
+        LoadSelectedTestEditor();
+    }
+
+    private void ClearTestEditor()
+    {
+        EditTestTitle = string.Empty;
+        EditTestDescription = string.Empty;
+        EditTestTimeLimit = 0;
+        EditTestPassingScore = 60;
+        EditTestLessonId = null;
+    }
+
+    private void LoadSelectedTestEditor()
+    {
+        if (SelectedTestId == 0)
+        {
+            ClearTestEditor();
+            return;
+        }
+
+        var test = _teacher.GetTest(SelectedTestId);
+        if (test is null)
+        {
+            SelectedTestId = 0;
+            ClearTestEditor();
+            return;
+        }
+
+        EditTestTitle = test.Title;
+        EditTestDescription = test.Description;
+        EditTestTimeLimit = test.TimeLimitMinutes;
+        EditTestPassingScore = test.PassingScore;
+        EditTestLessonId = test.LessonId;
     }
 
     // ---------- курсы ----------
@@ -157,6 +213,22 @@ public partial class TeacherDashboardViewModel : ViewModelBase
         catch (Exception ex) { ErrorMessage = ex.Message; }
     }
 
+    [RelayCommand]
+    private void DeleteCourse()
+    {
+        if (!RequireTeacher() || SelectedCourse is null) return;
+        try
+        {
+            var id = SelectedCourse.Id;
+            _teacher.DeleteCourse(id);
+            SelectedCourse = null;
+            SelectedTestId = 0;
+            StatusMessage = "Курс и связанные материалы удалены.";
+            Load();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
     // ---------- уроки / материалы ----------
 
     [RelayCommand]
@@ -186,6 +258,20 @@ public partial class TeacherDashboardViewModel : ViewModelBase
         catch (Exception ex) { ErrorMessage = ex.Message; }
     }
 
+    [RelayCommand]
+    private void DeleteLesson(Lesson lesson)
+    {
+        if (!RequireTeacher() || lesson is null) return;
+        try
+        {
+            _teacher.DeleteLesson(lesson.Id);
+            if (EditTestLessonId == lesson.Id) EditTestLessonId = null;
+            StatusMessage = "Урок удалён.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
     // ---------- тесты / вопросы ----------
 
     [RelayCommand]
@@ -205,12 +291,44 @@ public partial class TeacherDashboardViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void UpdateTest()
+    {
+        if (!RequireTeacher() || SelectedTestId == 0) return;
+        if (string.IsNullOrWhiteSpace(EditTestTitle)) { ErrorMessage = "Введите название теста."; return; }
+        try
+        {
+            _teacher.UpdateTest(
+                SelectedTestId,
+                EditTestTitle.Trim(),
+                EditTestDescription.Trim(),
+                EditTestTimeLimit,
+                EditTestPassingScore,
+                EditTestLessonId);
+            StatusMessage = "Тест сохранён.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
+    [RelayCommand]
+    private void DeleteTest()
+    {
+        if (!RequireTeacher() || SelectedTestId == 0) return;
+        try
+        {
+            _teacher.DeleteTest(SelectedTestId);
+            SelectedTestId = 0;
+            StatusMessage = "Тест и его результаты удалены.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
+    [RelayCommand]
     private void SelectTest(int testId)
     {
         SelectedTestId = testId;
-        Questions.Clear(); Results.Clear();
-        foreach (var q in _teacher.GetQuestions(testId)) Questions.Add(q);
-        foreach (var r in _teacher.GetResultsForTest(testId)) Results.Add(r);
+        ReloadSelected();
     }
 
     [RelayCommand]
@@ -228,6 +346,41 @@ public partial class TeacherDashboardViewModel : ViewModelBase
         catch (Exception ex) { ErrorMessage = ex.Message; }
     }
 
+    [RelayCommand]
+    private void UpdateQuestion(Question question)
+    {
+        if (!RequireTeacher() || question is null) return;
+        if (string.IsNullOrWhiteSpace(question.Text)) { ErrorMessage = "Введите текст вопроса."; return; }
+        if (question.Points <= 0) { ErrorMessage = "Количество баллов должно быть больше 0."; return; }
+        try
+        {
+            _teacher.UpdateQuestion(
+                question.Id,
+                question.Text.Trim(),
+                question.Type,
+                question.OptionsJson,
+                question.CorrectAnswer.Trim(),
+                question.Points,
+                question.Order);
+            StatusMessage = "Вопрос сохранён.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
+    [RelayCommand]
+    private void DeleteQuestion(Question question)
+    {
+        if (!RequireTeacher() || question is null) return;
+        try
+        {
+            _teacher.DeleteQuestion(question.Id);
+            StatusMessage = "Вопрос удалён.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
     // ---------- общее ----------
 
     [RelayCommand] private void Refresh() => Load();
@@ -241,5 +394,17 @@ public partial class TeacherDashboardViewModel : ViewModelBase
         if (!IsTeacher) { ErrorMessage = "Доступно только преподавателю (роль Teacher)."; return false; }
         ErrorMessage = string.Empty;
         return true;
+    }
+}
+
+public class LessonChoice
+{
+    public int? Id { get; }
+    public string Title { get; }
+
+    public LessonChoice(int? id, string title)
+    {
+        Id = id;
+        Title = title;
     }
 }

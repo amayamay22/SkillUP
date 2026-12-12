@@ -23,9 +23,18 @@ public partial class TestResultsViewModel : ViewModelBase
     [ObservableProperty] private double _bestPercent;
 
     public ObservableCollection<TestResultListItem> Results { get; } = new();
+    public ObservableCollection<QuestionResult> SelectedQuestionResults { get; } = new();
+
+    [ObservableProperty] private TestResultListItem? _selectedResult;
 
     public bool HasResults => Results.Count > 0;
     public bool IsEmpty => IsAuthenticated && Results.Count == 0;
+    public bool HasSelectedResult => SelectedResult is not null;
+    public int SelectedQuestionCount => SelectedQuestionResults.Count;
+    public int SelectedCorrectCount => SelectedQuestionResults.Count(q => q.IsCorrect);
+    public int SelectedMistakeCount => SelectedQuestionResults.Count(q => !q.IsCorrect);
+    public string SelectedSummary =>
+        $"Верно {SelectedCorrectCount} из {SelectedQuestionCount}; ошибок {SelectedMistakeCount}";
 
     public TestResultsViewModel()
     {
@@ -48,6 +57,7 @@ public partial class TestResultsViewModel : ViewModelBase
             IsAuthenticated = AuthService.Instance.IsAuthenticated;
             StatusMessage = string.Empty;
             Results.Clear();
+            ClearDetails();
 
             var userId = AuthService.Instance.CurrentUser?.Id;
             if (userId is null)
@@ -80,6 +90,44 @@ public partial class TestResultsViewModel : ViewModelBase
     [RelayCommand]
     private void Refresh() => Load();
 
+    [RelayCommand]
+    private void ShowDetails(TestResultListItem result)
+    {
+        try
+        {
+            StatusMessage = string.Empty;
+            SelectedQuestionResults.Clear();
+            SelectedResult = result;
+
+            foreach (var questionResult in _tests.AnalyzeSavedResult(result.Result))
+                SelectedQuestionResults.Add(questionResult);
+
+            RaiseSelectionChanged();
+        }
+        catch (Exception ex)
+        {
+            ClearDetails();
+            StatusMessage = $"Не удалось открыть разбор: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void ClearDetails()
+    {
+        SelectedResult = null;
+        SelectedQuestionResults.Clear();
+        RaiseSelectionChanged();
+    }
+
+    private void RaiseSelectionChanged()
+    {
+        OnPropertyChanged(nameof(HasSelectedResult));
+        OnPropertyChanged(nameof(SelectedQuestionCount));
+        OnPropertyChanged(nameof(SelectedCorrectCount));
+        OnPropertyChanged(nameof(SelectedMistakeCount));
+        OnPropertyChanged(nameof(SelectedSummary));
+    }
+
     private void ResetSummary()
     {
         Attempts = 0; AveragePercent = 0; Passed = 0; BestPercent = 0;
@@ -89,5 +137,6 @@ public partial class TestResultsViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(HasResults));
         OnPropertyChanged(nameof(IsEmpty));
+        RaiseSelectionChanged();
     }
 }
