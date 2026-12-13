@@ -1,132 +1,159 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:ctrl="using:SkillUp.Controls"
+             xmlns:conv="using:SkillUp.Converters"
              x:Class="SkillUp.Views.DashboardView"
              x:DataType="vm:DashboardViewModel"
              x:CompileBindings="False">
     <ScrollViewer>
-        <StackPanel Margin="28" Spacing="20">
+        <StackPanel Margin="30,26" Spacing="22">
 
             <!-- ===== Hero ===== -->
             <Border Classes="hero">
-                <Grid ColumnDefinitions="*,Auto">
-                    <StackPanel Spacing="8" VerticalAlignment="Center" Margin="0,0,24,0">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Border Classes="pill" Background="{DynamicResource HeroPanel}"
-                                    BorderBrush="{DynamicResource HeroPanelBorder}" BorderThickness="1">
-                                <TextBlock Text="ЛИЧНЫЙ КАБИНЕТ" FontSize="10" FontWeight="Bold"
-                                           LetterSpacing="1.6" Foreground="{DynamicResource HeroTextMuted}" />
-                            </Border>
-                            <Button Classes="ghost" Content="Обновить" Padding="10,4" MinHeight="26"
-                                    Foreground="{DynamicResource HeroTextMuted}"
-                                    Command="{Binding RefreshCommand}" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Greeting}" FontSize="28" FontWeight="Bold"
-                                   Foreground="{DynamicResource HeroText}" TextWrapping="Wrap" />
-                        <TextBlock Text="Продолжайте обучение — прогресс, тесты и достижения всегда под рукой."
-                                   Foreground="{DynamicResource HeroTextMuted}" TextWrapping="Wrap"
-                                   IsVisible="{Binding IsAuthenticated}" />
-                        <TextBlock Text="Войдите в аккаунт, чтобы отслеживать свой прогресс."
-                                   Foreground="{DynamicResource HeroTextMuted}" TextWrapping="Wrap"
-                                   IsVisible="{Binding !IsAuthenticated}" />
-                    </StackPanel>
+                <Grid>
+                    <Ellipse Width="300" Height="300" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             Margin="0,0,-60,0" IsHitTestVisible="False">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#4F6366F1" Offset="0" />
+                                <GradientStop Color="#006366F1" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
 
-                    <Border Grid.Column="1" Classes="heroPanel" MinWidth="210" VerticalAlignment="Center"
-                            IsVisible="{Binding IsAuthenticated}">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="ОБЩИЙ ПРОГРЕСС" FontSize="10" FontWeight="Bold" LetterSpacing="1.2"
-                                       Foreground="{DynamicResource HeroTextMuted}" />
-                            <TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0}%}"
-                                       FontSize="34" FontWeight="Bold"
-                                       Foreground="{DynamicResource HeroText}" />
-                            <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100"
-                                         Height="6" Margin="0,4,0,0"
-                                         Background="{DynamicResource HeroPanelBorder}" />
-                            <TextBlock Text="{Binding ProgressHint}" FontSize="11"
-                                       Foreground="{DynamicResource HeroTextMuted}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="12" VerticalAlignment="Center" Margin="0,0,24,0">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Classes="pill" Background="{DynamicResource HeroPanel}"
+                                        BorderBrush="{DynamicResource HeroPanelBorder}">
+                                    <TextBlock Text="ЛИЧНЫЙ КАБИНЕТ" FontSize="9.5" FontWeight="Bold"
+                                               LetterSpacing="1.6" Foreground="{DynamicResource HeroTextMuted}" />
+                                </Border>
+                                <Button Classes="ghost" Content="Обновить" Padding="10,4" MinHeight="26"
+                                        Foreground="{DynamicResource HeroTextMuted}"
+                                        Command="{Binding RefreshCommand}" />
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding Greeting}" FontSize="29" FontWeight="Bold"
+                                       Foreground="{DynamicResource HeroText}" TextWrapping="Wrap"
+                                       LetterSpacing="-0.4" />
+
+                            <TextBlock Text="Продолжайте обучение — прогресс, тесты и достижения всегда под рукой."
+                                       Foreground="{DynamicResource HeroTextMuted}" TextWrapping="Wrap"
+                                       IsVisible="{Binding IsAuthenticated}" />
+                            <TextBlock Text="Войдите в аккаунт, чтобы отслеживать свой прогресс."
+                                       Foreground="{DynamicResource HeroTextMuted}" TextWrapping="Wrap"
+                                       IsVisible="{Binding !IsAuthenticated}" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0"
+                                        IsVisible="{Binding IsAuthenticated}">
+                                <Path Data="{x:Static ctrl:VectorIcons.Bolt}" Classes="glyph"
+                                      Stroke="{DynamicResource Accent2}" Width="16" Height="16" Stretch="Uniform"
+                                      VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ProgressHint}" FontSize="12.5"
+                                           Foreground="{DynamicResource HeroTextMuted}" VerticalAlignment="Center" />
+                            </StackPanel>
                         </StackPanel>
-                    </Border>
+
+                        <Border Grid.Column="1" Classes="heroPanel" MinWidth="220" VerticalAlignment="Center"
+                                IsVisible="{Binding IsAuthenticated}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="ОБЩИЙ ПРОГРЕСС" FontSize="9.5" FontWeight="Bold" LetterSpacing="1.4"
+                                           Foreground="{DynamicResource HeroTextMuted}" />
+                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
+                                    <TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0}}"
+                                               FontSize="40" FontWeight="Bold"
+                                               Foreground="{DynamicResource HeroText}" />
+                                    <TextBlock Text="%" FontSize="18" FontWeight="Bold"
+                                               Foreground="{DynamicResource HeroTextMuted}" Margin="0,0,0,7" />
+                                </StackPanel>
+                                <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100"
+                                             Height="7" Margin="0,4,0,0"
+                                             Background="{DynamicResource HeroPanelBorder}" />
+                                <TextBlock Text="курс пройден" FontSize="11"
+                                           Foreground="{DynamicResource HeroTextMuted}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </Grid>
             </Border>
 
             <!-- ===== Статистика ===== -->
-            <UniformGrid Rows="1" Columns="4" Margin="-6,0" IsVisible="{Binding IsAuthenticated}">
-                <Border Classes="card statCard" Margin="6">
-                    <StackPanel Spacing="7">
+            <UniformGrid Rows="1" Columns="4" Margin="-7,0" IsVisible="{Binding IsAuthenticated}">
+
+                <Border Classes="card statCard" Margin="7">
+                    <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="Auto,*">
-                            <Border Classes="iconTile">
-                                <TextBlock Text="&#x25A4;" FontSize="18" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                            <Border Width="46" Height="46" CornerRadius="14" Background="{DynamicResource AccentGradient}">
+                                <Path Data="{x:Static ctrl:VectorIcons.StatCourses}" Classes="glyph"
+                                      Stroke="#FFFFFF" Width="22" Height="22" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Grid.Column="1" Text="{Binding EnrolledCourses}" FontSize="26"
+                            <TextBlock Grid.Column="1" Text="{Binding EnrolledCourses}" FontSize="28"
                                        FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </Grid>
-                        <TextBlock Text="Курсы" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock Text="Курсы" FontSize="13" FontWeight="SemiBold" />
                         <TextBlock Text="в обучении" Classes="caption" />
                     </StackPanel>
                 </Border>
-                <Border Classes="card statCard" Margin="6">
-                    <StackPanel Spacing="7">
+
+                <Border Classes="card statCard" Margin="7">
+                    <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="Auto,*">
-                            <Border Classes="iconTile">
-                                <TextBlock Text="&#x2197;" FontSize="17" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                            <Border Width="46" Height="46" CornerRadius="14" Background="{DynamicResource AccentGradient2}">
+                                <Path Data="{x:Static ctrl:VectorIcons.StatProgress}" Classes="glyph"
+                                      Stroke="#FFFFFF" Width="22" Height="22" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Grid.Column="1" Text="{Binding ProgressPercent, StringFormat={}{0:0}%}"
-                                       FontSize="26" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                       FontSize="28" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </Grid>
-                        <TextBlock Text="Прогресс" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock Text="Прогресс" FontSize="13" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding ProgressHint}" Classes="caption" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
-                <Border Classes="card statCard" Margin="6">
-                    <StackPanel Spacing="7">
+
+                <Border Classes="card statCard" Margin="7">
+                    <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="Auto,*">
-                            <Border Classes="iconTile">
-                                <TextBlock Text="&#x2713;" FontSize="18" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                            <Border Width="46" Height="46" CornerRadius="14" Background="{DynamicResource SuccessGradient}">
+                                <Path Data="{x:Static ctrl:VectorIcons.StatTests}" Classes="glyph"
+                                      Stroke="#FFFFFF" Width="22" Height="22" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Grid.Column="1" Text="{Binding TestsTaken}" FontSize="26"
+                            <TextBlock Grid.Column="1" Text="{Binding TestsTaken}" FontSize="28"
                                        FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </Grid>
-                        <TextBlock Text="Тесты" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock Text="Тесты" FontSize="13" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding TestsHint}" Classes="caption" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
-                <Border Classes="card statCard" Margin="6">
-                    <StackPanel Spacing="7">
+
+                <Border Classes="card statCard" Margin="7">
+                    <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="Auto,*">
-                            <Border Classes="iconTile">
-                                <TextBlock Text="&#x2605;" FontSize="17" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                            <Border Width="46" Height="46" CornerRadius="14">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                        <GradientStop Color="#F59E0B" Offset="0" />
+                                        <GradientStop Color="#EC4899" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Path Data="{x:Static ctrl:VectorIcons.StatAchievements}" Classes="glyph"
+                                      Stroke="#FFFFFF" Width="22" Height="22" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Grid.Column="1" Text="{Binding AchievementsEarned}" FontSize="26"
+                            <TextBlock Grid.Column="1" Text="{Binding AchievementsEarned}" FontSize="28"
                                        FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </Grid>
-                        <TextBlock Text="Достижения" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock Text="Достижения" FontSize="13" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding AchievementsHint}" Classes="caption" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
             </UniformGrid>
 
-            <!-- ===== Общий прогресс ===== -->
-            <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
-                <Grid ColumnDefinitions="*,Auto">
-                    <StackPanel Spacing="9" VerticalAlignment="Center" Margin="0,0,20,0">
-                        <TextBlock Text="Общий прогресс обучения" Foreground="{DynamicResource TextSecondary}" />
-                        <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" />
-                        <TextBlock Text="{Binding ProgressHint}" Classes="caption" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" MinWidth="120" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ProgressPercent, StringFormat={}{0:0}%}"
-                                   FontSize="30" FontWeight="Bold" Foreground="{DynamicResource Accent}"
-                                   HorizontalAlignment="Right" />
-                        <TextBlock Text="пройдено" Classes="caption" HorizontalAlignment="Right" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- ===== Мои курсы ===== -->
+            <!-- ===== Заголовок секции ===== -->
             <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsAuthenticated}">
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <TextBlock Text="Мои курсы" Classes="sectionTitle" />
@@ -141,13 +168,14 @@
 
             <!-- Пустое состояние -->
             <Border Classes="card emptyState" IsVisible="{Binding IsEmpty}">
-                <StackPanel Spacing="12" HorizontalAlignment="Center">
-                    <Border Width="56" Height="56" CornerRadius="18"
+                <StackPanel Spacing="14" HorizontalAlignment="Center">
+                    <Border Width="64" Height="64" CornerRadius="20"
                             Background="{DynamicResource AccentSoft}"
                             BorderBrush="{DynamicResource AccentLine}" BorderThickness="1"
                             HorizontalAlignment="Center">
-                        <TextBlock Text="&#x25A4;" FontSize="24" Foreground="{DynamicResource Accent}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Path Data="{x:Static ctrl:VectorIcons.Catalog}" Classes="glyph"
+                              Stroke="{DynamicResource Accent}" Width="28" Height="28" Stretch="Uniform"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="Вы пока ни на что не записаны." FontWeight="SemiBold"
                                FontSize="16" HorizontalAlignment="Center" />
@@ -159,39 +187,51 @@
                 </StackPanel>
             </Border>
 
+            <!-- ===== Курсы ===== -->
             <ItemsControl ItemsSource="{Binding Courses}" x:Name="CoursesList" IsVisible="{Binding HasCourses}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Classes="card">
-                            <Grid ColumnDefinitions="4,*,Auto">
-                                <Border Classes="stripe" />
-                                <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="7">
+                        <Border Classes="card interactive">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <!-- Обложка предмета -->
+                                <Border Width="62" Height="62" CornerRadius="16" VerticalAlignment="Center"
+                                        Background="{Binding SubjectName, Converter={x:Static conv:SubjectBrushConverter.Instance}}"
+                                        BoxShadow="0 6 16 0 #40000000">
+                                    <Path Data="{Binding SubjectName, Converter={x:Static conv:SubjectArtConverter.Instance}}"
+                                          Classes="glyph" Stroke="#FFFFFF" StrokeThickness="1.8"
+                                          Width="30" Height="30" Stretch="Uniform"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+
+                                <StackPanel Grid.Column="1" Margin="16,0,16,0" Spacing="6" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Text="{Binding SubjectName}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding SubjectName}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="12.5" />
                                         <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
-                                        <TextBlock Text="{Binding GradeLabel}" Foreground="{DynamicResource TextSecondary}" />
+                                        <TextBlock Text="{Binding GradeLabel}" Foreground="{DynamicResource TextSecondary}" FontSize="12.5" />
+                                        <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
+                                        <TextBlock Text="{Binding Topic}" Foreground="{DynamicResource TextMuted}" FontSize="12.5" />
                                     </StackPanel>
                                     <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding Topic}" Foreground="{DynamicResource TextSecondary}" />
-                                    <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                                         <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100"
                                                      VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Margin="12,0,0,0"
                                                    Text="{Binding ProgressPercent, StringFormat={}{0:0}%}"
                                                    Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
                                     </Grid>
-                                    <StackPanel Orientation="Horizontal" Spacing="0">
-                                        <TextBlock Text="{Binding CompletedLessons}" Classes="caption" />
-                                        <TextBlock Text=" из " Classes="caption" />
-                                        <TextBlock Text="{Binding TotalLessons}" Classes="caption" />
-                                        <TextBlock Text=" уроков пройдено" Classes="caption" />
-                                    </StackPanel>
+                                    <TextBlock Classes="caption">
+                                        <Run Text="{Binding CompletedLessons}" />
+                                        <Run Text=" из " />
+                                        <Run Text="{Binding TotalLessons}" />
+                                        <Run Text=" уроков пройдено" />
+                                    </TextBlock>
                                 </StackPanel>
-                                <Button Grid.Column="2" Classes="accent" Content="Открыть курс"
-                                        VerticalAlignment="Center" HorizontalAlignment="Right" Margin="16,0,0,0"
+
+                                <Button Grid.Column="2" Classes="accent" Content="Открыть"
+                                        VerticalAlignment="Center" HorizontalAlignment="Right" Padding="18,10"
                                         Command="{Binding #CoursesList.DataContext.OpenCourseCommand}"
                                         CommandParameter="{Binding CourseId}" />
                             </Grid>

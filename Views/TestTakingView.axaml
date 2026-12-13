@@ -2,39 +2,67 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
              xmlns:svc="using:SkillUp.Services"
+             xmlns:ctrl="using:SkillUp.Controls"
              x:Class="SkillUp.Views.TestTakingView"
              x:DataType="vm:TestTakingViewModel"
              x:CompileBindings="False">
     <ScrollViewer>
-        <StackPanel Margin="28" Spacing="18">
+        <StackPanel Margin="30,26" Spacing="18">
 
             <!-- Назад -->
             <Button Classes="ghost" HorizontalAlignment="Left" Padding="10,6"
                     Command="{Binding BackToTestsCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="←" Foreground="{DynamicResource Accent}" />
-                    <TextBlock Text="К списку тестов" Foreground="{DynamicResource Accent}" />
+                    <Path Data="{x:Static ctrl:VectorIcons.ArrowLeft}" Classes="glyph"
+                          Stroke="{DynamicResource Accent}" Width="16" Height="16" Stretch="Uniform"
+                          VerticalAlignment="Center" />
+                    <TextBlock Text="К списку тестов" Foreground="{DynamicResource Accent}"
+                               FontWeight="SemiBold" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
 
             <!-- Ошибка -->
-            <Border Classes="card">
+            <Border Classes="card" IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                 <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
             </Border>
 
             <!-- Шапка теста -->
-            <Border Classes="card">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding TestTitle}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <TextBlock Text="{Binding TotalQuestions, StringFormat={}{0} вопр.}" Foreground="{DynamicResource TextMuted}" />
-                        <TextBlock Text="{Binding TotalPoints, StringFormat={}{0} балл(ов)}" Foreground="{DynamicResource TextMuted}" />
-                        <TextBlock Text="{Binding PassingScore, StringFormat={}порог {0}%}" Foreground="{DynamicResource TextMuted}" />
-                        <TextBlock Text="{Binding TimeLimitLabel}" Foreground="{DynamicResource Warning}" IsVisible="{Binding HasTimeLimit}" />
+            <Border Classes="hero">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Border Width="72" Height="72" CornerRadius="20" VerticalAlignment="Top"
+                            Background="{DynamicResource AccentGradient2}"
+                            BoxShadow="0 8 22 0 #59000000" Margin="0,0,20,0">
+                        <Path Data="{x:Static ctrl:VectorIcons.Tests}" Classes="glyph"
+                              Stroke="#FFFFFF" StrokeThickness="1.8"
+                              Width="36" Height="36" Stretch="Uniform"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Spacing="8">
+                        <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource Accent2}" FontWeight="SemiBold" FontSize="12.5" />
+                        <TextBlock Text="{Binding TestTitle}" FontSize="25" FontWeight="Bold" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource HeroText}" LetterSpacing="-0.4" />
+                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource HeroTextMuted}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                            <Border Classes="pill" Background="{DynamicResource HeroPanel}" BorderBrush="{DynamicResource HeroPanelBorder}">
+                                <TextBlock Text="{Binding TotalQuestions, StringFormat={}{0} вопр.}" FontSize="11"
+                                           Foreground="{DynamicResource HeroText}" />
+                            </Border>
+                            <Border Classes="pill" Background="{DynamicResource HeroPanel}" BorderBrush="{DynamicResource HeroPanelBorder}">
+                                <TextBlock Text="{Binding TotalPoints, StringFormat={}{0} балл(ов)}" FontSize="11"
+                                           Foreground="{DynamicResource HeroText}" />
+                            </Border>
+                            <Border Classes="pill" Background="{DynamicResource HeroPanel}" BorderBrush="{DynamicResource HeroPanelBorder}">
+                                <TextBlock Text="{Binding PassingScore, StringFormat={}порог {0}%}" FontSize="11"
+                                           Foreground="{DynamicResource HeroText}" />
+                            </Border>
+                            <Border Classes="pill" IsVisible="{Binding HasTimeLimit}">
+                                <TextBlock Text="{Binding TimeLimitLabel}" FontSize="11"
+                                           Foreground="{DynamicResource Warning}" FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </Grid>
             </Border>
 
             <!-- Не авторизован -->
@@ -109,7 +137,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
                         <Button Content="Попробовать снова" Command="{Binding RestartCommand}" />
                         <Button Classes="accent" Content="Мои результаты" Command="{Binding OpenResultsCommand}" />
-                        <Button Content="← К списку тестов" Command="{Binding BackToTestsCommand}" />
+                        <Button Content="К списку тестов" Command="{Binding BackToTestsCommand}" />
                         <Button Classes="accent" Content="Повторить только неправильные"
                                 Command="{Binding RetryMistakesCommand}" IsVisible="{Binding HasMistakes}" />
                     </StackPanel>

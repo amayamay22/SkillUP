@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SkillUp.Controls;
 using SkillUp.Models;
 using SkillUp.Services;
 
@@ -90,17 +91,17 @@ public partial class MainViewModel : ViewModelBase
     {
         NavItems = new ObservableCollection<NavItem>
         {
-            new("Главная", "\u2302", new DashboardViewModel()),        // house
-            new("Каталог курсов", "\u25A4", new CatalogViewModel()),   // grid
-            new("Предметы", "\u25A6", new SubjectsViewModel()),        // blocks
-            new("Моё обучение", "\u25B6", new MyLearningViewModel()),  // play
-            new("Тесты и задания", "\u2713", new TestsViewModel()),    // check
-            new("Результаты", "\u25F4", new TestResultsViewModel()),   // chart
-            new("Достижения", "\u2605", new AchievementsViewModel()),  // star
-            new("Профиль", "\u263A", new ProfileViewModel()),          // user
-            new("Повторение", "\u21BB", new ReviewViewModel()),       // spaced repetition
-            new("Настройки", "\u2699", new SettingsViewModel()),      // settings
-            new("Преподаватель", "\u270E", new TeacherDashboardViewModel()), // teacher
+            new("Главная", VectorIcons.Home, new DashboardViewModel()),
+            new("Каталог курсов", VectorIcons.Catalog, new CatalogViewModel()),
+            new("Предметы", VectorIcons.Subjects, new SubjectsViewModel()),
+            new("Моё обучение", VectorIcons.Learning, new MyLearningViewModel()),
+            new("Тесты и задания", VectorIcons.Tests, new TestsViewModel()),
+            new("Результаты", VectorIcons.Results, new TestResultsViewModel()),
+            new("Достижения", VectorIcons.Achievements, new AchievementsViewModel()),
+            new("Профиль", VectorIcons.Profile, new ProfileViewModel()),
+            new("Повторение", VectorIcons.Review, new ReviewViewModel()),
+            new("Настройки", VectorIcons.Settings, new SettingsViewModel()),
+            new("Преподаватель", VectorIcons.Teacher, new TeacherDashboardViewModel()),
         };
 
         SelectedNav = NavItems[0];
@@ -214,5 +215,14 @@ public partial class MainViewModel : ViewModelBase
     {
         SelectedNav = null;
         NavigationService.Instance.OpenRegister();
+    }
+
+    /// <summary>Перейти в профиль (клик по аватару/имени).</summary>
+    [RelayCommand]
+    private void OpenProfile()
+    {
+        var item = System.Linq.Enumerable.FirstOrDefault(NavItems, n => n.Page is ProfileViewModel);
+        if (item is not null)
+            SelectedNav = item;
     }
 }

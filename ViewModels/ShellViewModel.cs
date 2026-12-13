@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using SkillUp.Services;
 
 namespace SkillUp.ViewModels;
 
@@ -17,6 +18,11 @@ public partial class ShellViewModel : ViewModelBase
     {
         _currentView = _welcome;
         _welcome.EnterMainRequested += ShowMain;
+
+        // QA-режим: если демо-пользователь уже авторизован, сразу открыть основной интерфейс.
+        if (Environment.GetEnvironmentVariable("SKILLUP_DEMO") == "1"
+            && AuthService.Instance.IsAuthenticated)
+            ShowMain();
     }
 
     /// <summary>После входа/регистрации — плавный переход к основному интерфейсу.</summary>

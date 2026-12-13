@@ -2,15 +2,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
              xmlns:m="using:SkillUp.Models"
+             xmlns:ctrl="using:SkillUp.Controls"
+             xmlns:conv="using:SkillUp.Converters"
              x:Class="SkillUp.Views.SubjectsView"
              x:DataType="vm:SubjectsViewModel"
              x:CompileBindings="False">
     <ScrollViewer>
-        <StackPanel Margin="28" Spacing="18">
+        <StackPanel Margin="30,26" Spacing="20">
 
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
-                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center"
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Heading}" Classes="pageTitle" />
+                    <TextBlock Text="Выберите предмет, чтобы увидеть курсы и уроки."
+                               Classes="muted" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="soft" Content="Обновить" VerticalAlignment="Center"
                         Command="{Binding RefreshCommand}" />
             </Grid>
 
@@ -25,22 +31,38 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="m:Subject">
-                        <Border Classes="card" Margin="6" Cursor="Hand">
-                            <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8"
+                        <Border Classes="card interactive" Margin="7" Padding="18">
+                            <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                    Padding="0"
                                     Command="{Binding #SubjectsList.DataContext.OpenSubjectCommand}"
                                     CommandParameter="{Binding Id}">
-                                <StackPanel Spacing="8">
-                                    <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <TextBlock Text="{Binding Icon}" FontSize="22" Width="28" TextAlignment="Center" VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource Accent}" />
-                                        <StackPanel Spacing="4">
-                                            <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}"
-                                                       TextWrapping="Wrap" MaxWidth="320" />
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <!-- Арт-плитка предмета -->
+                                    <Border Width="78" Height="78" CornerRadius="20" VerticalAlignment="Center"
+                                            Background="{Binding Name, Converter={x:Static conv:SubjectBrushConverter.Instance}}"
+                                            BoxShadow="0 8 20 0 #4A000000">
+                                        <Grid>
+                                            <Ellipse Width="52" Height="52" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                     Margin="0,-14,-14,0" Fill="#22FFFFFF" IsHitTestVisible="False" />
+                                            <Path Data="{Binding Name, Converter={x:Static conv:SubjectArtConverter.Instance}}"
+                                                  Classes="glyph" Stroke="#FFFFFF" StrokeThickness="1.7"
+                                                  Width="40" Height="40" Stretch="Uniform"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="7" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}"
+                                                   TextWrapping="Wrap" MaxLines="2" />
+                                        <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,3,0,0">
+                                            <TextBlock Text="Смотреть курсы" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="12.5" />
+                                            <Path Data="{x:Static ctrl:VectorIcons.ArrowRight}" Classes="glyph"
+                                                  Stroke="{DynamicResource Accent}" Width="15" Height="15" Stretch="Uniform"
+                                                  VerticalAlignment="Center" />
                                         </StackPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Показать курсы →" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                                </StackPanel>
+                                </Grid>
                             </Button>
                         </Border>
                     </DataTemplate>

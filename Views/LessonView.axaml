@@ -1,24 +1,29 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:ctrl="using:SkillUp.Controls"
+             xmlns:conv="using:SkillUp.Converters"
              x:Class="SkillUp.Views.LessonView"
              x:DataType="vm:LessonViewModel"
              x:CompileBindings="False">
     <ScrollViewer>
-        <StackPanel Margin="28" Spacing="18">
+        <StackPanel Margin="30,26" Spacing="18">
 
             <!-- Возврат к курсу -->
             <Button Classes="ghost" HorizontalAlignment="Left" Padding="10,6"
                     Command="{Binding BackToCourseCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="←" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
-                    <TextBlock Text="К курсу" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+                    <Path Data="{x:Static ctrl:VectorIcons.ArrowLeft}" Classes="glyph"
+                          Stroke="{DynamicResource Accent}" Width="16" Height="16" Stretch="Uniform"
+                          VerticalAlignment="Center" />
+                    <TextBlock Text="К курсу" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"
+                               FontWeight="SemiBold" />
                 </StackPanel>
             </Button>
 
             <!-- ===== Пустое состояние / ошибка ===== -->
-            <Border Classes="card" IsVisible="{Binding !HasLesson}">
-                <StackPanel Spacing="10">
+            <Border Classes="card emptyState" IsVisible="{Binding !HasLesson}">
+                <StackPanel Spacing="12" HorizontalAlignment="Center">
                     <TextBlock Text="{Binding ErrorMessage}"
                                Foreground="{DynamicResource Danger}"
                                TextWrapping="Wrap"
@@ -26,74 +31,131 @@
                     <TextBlock Text="Урок не найден или пуст."
                                Foreground="{DynamicResource TextSecondary}"
                                IsVisible="{Binding IsEmpty}" />
-                    <Button Classes="accent" Content="← К курсу" HorizontalAlignment="Left"
+                    <Button Classes="accent" Content="К курсу" HorizontalAlignment="Center"
                             Command="{Binding BackToCourseCommand}" />
                 </StackPanel>
             </Border>
 
             <!-- ===== Шапка урока ===== -->
-            <Border Classes="card" IsVisible="{Binding HasLesson}">
-                <StackPanel Spacing="10">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding SubjectName}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                        <TextBlock Text="•" Foreground="{DynamicResource TextMuted}" />
-                        <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource TextSecondary}" />
-                    </StackPanel>
-
-                    <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding PositionLabel}" Foreground="{DynamicResource TextSecondary}" />
-
-                    <!-- Бейдж пройден -->
-                    <Border Background="{DynamicResource AccentSoft}" CornerRadius="999" Padding="10,4"
-                            HorizontalAlignment="Left" IsVisible="{Binding IsCompleted}">
-                        <TextBlock Text="✓ Урок пройден" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
+            <Border Classes="hero" IsVisible="{Binding HasLesson}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Border Width="76" Height="76" CornerRadius="22" VerticalAlignment="Top"
+                            Background="{Binding SubjectName, Converter={x:Static conv:SubjectBrushConverter.Instance}}"
+                            BoxShadow="0 8 22 0 #59000000" Margin="0,0,20,0">
+                        <Grid>
+                            <Ellipse Width="50" Height="50" HorizontalAlignment="Right"
+                                     VerticalAlignment="Top" Margin="0,-14,-14,0"
+                                     Fill="#26FFFFFF" IsHitTestVisible="False" />
+                            <Path Data="{Binding SubjectName, Converter={x:Static conv:SubjectArtConverter.Instance}}"
+                                  Classes="glyph" Stroke="#FFFFFF" StrokeThickness="1.7"
+                                  Width="38" Height="38" Stretch="Uniform"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
                     </Border>
 
-                    <!-- Прогресс курса -->
-                    <StackPanel Spacing="6" Margin="0,8,0,0">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="Прогресс курса" Foreground="{DynamicResource TextSecondary}" />
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding CourseProgressPercent, StringFormat={}{0:0}%}"
-                                       Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                        </Grid>
-                        <ProgressBar Value="{Binding CourseProgressPercent}" Minimum="0" Maximum="100" />
+                    <StackPanel Grid.Column="1" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding SubjectName}" Foreground="{DynamicResource Accent2}"
+                                       FontWeight="SemiBold" FontSize="12.5" />
+                            <TextBlock Text="•" Foreground="{DynamicResource HeroTextMuted}" />
+                            <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource HeroTextMuted}" FontSize="12.5" />
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding Title}" FontSize="26" FontWeight="Bold"
+                                   Foreground="{DynamicResource HeroText}" TextWrapping="Wrap"
+                                   LetterSpacing="-0.4" />
+                        <TextBlock Text="{Binding PositionLabel}" Foreground="{DynamicResource HeroTextMuted}"
+                                   FontSize="12" />
+
+                        <!-- Бейдж пройден -->
+                        <Border Background="{DynamicResource HeroPanel}" CornerRadius="999" Padding="10,4"
+                                BorderBrush="{DynamicResource HeroPanelBorder}" BorderThickness="1"
+                                HorizontalAlignment="Left" IsVisible="{Binding IsCompleted}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Data="{x:Static ctrl:VectorIcons.CheckCircle}" Classes="glyph"
+                                      Stroke="{DynamicResource Success}" Width="14" Height="14"
+                                      Stretch="Uniform" VerticalAlignment="Center" />
+                                <TextBlock Text="Урок пройден" Foreground="{DynamicResource Success}"
+                                           FontWeight="SemiBold" FontSize="11.5" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Прогресс курса -->
+                        <StackPanel Spacing="6" Margin="0,6,0,0" MaxWidth="520" HorizontalAlignment="Left">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Прогресс курса" Foreground="{DynamicResource HeroTextMuted}"
+                                           FontSize="12" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding CourseProgressPercent, StringFormat={}{0:0}%}"
+                                           Foreground="{DynamicResource HeroText}" FontWeight="SemiBold"
+                                           FontSize="12" />
+                            </Grid>
+                            <ProgressBar Value="{Binding CourseProgressPercent}" Minimum="0" Maximum="100"
+                                         Height="8" Background="{DynamicResource HeroPanelBorder}" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </Grid>
             </Border>
 
             <!-- ===== Учебный материал ===== -->
             <Border Classes="card" IsVisible="{Binding HasLesson}">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Учебный материал" FontSize="18" FontWeight="SemiBold" />
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="36" Height="36" CornerRadius="11"
+                                Background="{DynamicResource AccentSoft}"
+                                BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                            <Path Data="{x:Static ctrl:VectorIcons.BookOpen}" Classes="glyph"
+                                  Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Учебный материал" FontSize="18" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Height="1" Background="{DynamicResource Divider}" />
                     <TextBlock Text="{Binding Content}"
                                Foreground="{DynamicResource TextPrimary}"
+                               FontSize="14.5" LineHeight="24"
                                TextWrapping="Wrap"
                                IsVisible="{Binding !ContentMissing}" />
                     <TextBlock Text="Материал для этого урока пока не добавлен."
                                Foreground="{DynamicResource TextSecondary}"
                                IsVisible="{Binding ContentMissing}" />
-                    <TextBlock Text="{Binding VideoUrl, StringFormat={}Видео: {0}}"
-                               Foreground="{DynamicResource Info}"
-                               TextWrapping="Wrap"
-                               IsVisible="{Binding HasVideo}" />
+
+                    <Border IsVisible="{Binding HasVideo}" Background="{DynamicResource SurfaceAlt}"
+                            CornerRadius="12" Padding="14" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Path Data="{x:Static ctrl:VectorIcons.Play}" Classes="glyph"
+                                  Stroke="{DynamicResource Info}" Width="16" Height="16" Stretch="Uniform"
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding VideoUrl}" Foreground="{DynamicResource Info}"
+                                       TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Border>
 
             <!-- ===== Действие: отметить пройденным ===== -->
             <Border Classes="card" IsVisible="{Binding HasLesson}">
                 <StackPanel Spacing="10">
-                    <Button Classes="accent" Content="Отметить как пройденный"
-                            HorizontalAlignment="Left"
-                            Command="{Binding MarkLessonCompletedCommand}"
-                            IsEnabled="{Binding CanMarkComplete}" />
-                    <TextBlock Text="✓ Урок уже пройден"
-                               Foreground="{DynamicResource Success}"
-                               IsVisible="{Binding IsCompleted}" />
-                    <Button Content="Снять пройдено" HorizontalAlignment="Left"
-                            Command="{Binding UnmarkLessonCompletedCommand}"
-                            IsEnabled="{Binding CanUnmark}"
-                            IsVisible="{Binding IsCompleted}" />
+                    <TextBlock Text="Отметка о прохождении" Classes="eyebrow" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Classes="accent" Content="Отметить как пройденный"
+                                Command="{Binding MarkLessonCompletedCommand}"
+                                IsEnabled="{Binding CanMarkComplete}" />
+                        <Button Content="Снять пройдено"
+                                Command="{Binding UnmarkLessonCompletedCommand}"
+                                IsEnabled="{Binding CanUnmark}"
+                                IsVisible="{Binding IsCompleted}" />
+                        <Border Classes="pill" IsVisible="{Binding IsCompleted}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Data="{x:Static ctrl:VectorIcons.Check}" Classes="glyph"
+                                      Stroke="{DynamicResource Success}" Width="11" Height="11"
+                                      Stretch="Uniform" VerticalAlignment="Center" />
+                                <TextBlock Text="Урок уже пройден" Foreground="{DynamicResource Success}"
+                                           FontWeight="SemiBold" FontSize="11.5" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                     <TextBlock Text="{Binding AuthHint}"
                                Foreground="{DynamicResource Warning}"
                                TextWrapping="Wrap"
@@ -107,28 +169,35 @@
             <!-- ===== Навигация между уроками ===== -->
             <Border Classes="card" IsVisible="{Binding HasLesson}">
                 <StackPanel Spacing="14">
-                    <TextBlock Text="Уроки курса" FontSize="18" FontWeight="SemiBold" />
-
-                    <Grid ColumnDefinitions="*,*">
-                        <Button Grid.Column="0" Content="← Предыдущий" HorizontalAlignment="Left"
-                                Command="{Binding PreviousLessonCommand}"
-                                IsEnabled="{Binding CanGoPrevious}" />
-                        <Button Grid.Column="1" Classes="accent" Content="Следующий →" HorizontalAlignment="Right"
-                                Command="{Binding NextLessonCommand}"
-                                IsEnabled="{Binding CanGoNext}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <TextBlock Text="Уроки курса" FontSize="18" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                            <Button Content="Предыдущий" Command="{Binding PreviousLessonCommand}"
+                                    IsEnabled="{Binding CanGoPrevious}" />
+                            <Button Classes="accent" Content="Следующий" Command="{Binding NextLessonCommand}"
+                                    IsEnabled="{Binding CanGoNext}" />
+                        </StackPanel>
                     </Grid>
+                    <Border Height="1" Background="{DynamicResource Divider}" />
 
                     <ItemsControl ItemsSource="{Binding CourseLessons}" x:Name="LessonsList">
                         <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+                            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,9"
+                                <Button Classes="ghost" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Left" Padding="10,8"
                                         Command="{Binding #LessonsList.DataContext.OpenLessonCommand}"
                                         CommandParameter="{Binding Id}">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <TextBlock Text="▸" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+                                        <Border Width="24" Height="24" CornerRadius="8"
+                                                Background="{DynamicResource AccentSoft}">
+                                            <TextBlock Text="{Binding Order}" FontSize="11" FontWeight="Bold"
+                                                       Foreground="{DynamicResource Accent}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
                                         <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}"
                                                    VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>

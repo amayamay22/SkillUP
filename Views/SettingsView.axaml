@@ -1,82 +1,147 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:ctrl="using:SkillUp.Controls"
              x:Class="SkillUp.Views.SettingsView"
              x:DataType="vm:SettingsViewModel"
              x:CompileBindings="False">
     <ScrollViewer>
-        <StackPanel Margin="28" Spacing="18">
+        <StackPanel Margin="30,26" Spacing="20">
 
-            <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Heading}" Classes="pageTitle" />
+                <TextBlock Text="Настройте внешний вид и поведение приложения под себя."
+                           Classes="muted" />
+            </StackPanel>
 
-            <!-- ===== Тема ===== -->
-            <Border Classes="card">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Тема" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="Переключение тёмной/светлой/системной темы." Foreground="{DynamicResource TextSecondary}" />
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Button Content="Тёмная" Command="{Binding DarkThemeCommand}" />
-                        <Button Content="Светлая" Command="{Binding LightThemeCommand}" />
-                        <Button Content="Системная" Command="{Binding SystemThemeCommand}" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding ThemeMode, StringFormat={}Текущая: {0}}" Foreground="{DynamicResource TextMuted}" />
-                </StackPanel>
-            </Border>
+            <Grid ColumnDefinitions="*,*">
 
-            <!-- ===== Размер текста ===== -->
-            <Border Classes="card">
-                <StackPanel Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Размер текста" FontSize="18" FontWeight="SemiBold" />
-                        <TextBlock Grid.Column="1" Text="{Binding FontScaleLabel}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                    </Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Button Content="−" Command="{Binding FontSmallerCommand}" />
-                        <Button Content="+" Command="{Binding FontBiggerCommand}" />
-                        <Button Content="100%" Command="{Binding FontResetCommand}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="90%" Command="{Binding SetFontScaleCommand}" CommandParameter="0.9" />
-                        <Button Content="110%" Command="{Binding SetFontScaleCommand}" CommandParameter="1.15" />
-                        <Button Content="130%" Command="{Binding SetFontScaleCommand}" CommandParameter="1.3" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- ===== Другие функции ===== -->
-            <Border Classes="card">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Интерфейс" FontSize="18" FontWeight="SemiBold" />
-
-                    <CheckBox Content="Показывать боковую панель"
-                              IsChecked="{Binding ShowSidebar, Mode=TwoWay}"
-                              IsEnabled="False" />
-                    <Button Content="Скрыть/показать боковую панель" Command="{Binding ToggleSidebarCommand}" HorizontalAlignment="Left" />
-
-                    <Button Content="Уменьшить анимации" Command="{Binding ToggleReduceMotionCommand}" HorizontalAlignment="Left" />
-                    <TextBlock Text="{Binding ReduceMotion, StringFormat={}Анимации: {0}}" Foreground="{DynamicResource TextMuted}" />
-
-                    <!-- Акцент -->
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="Акцентный цвет — выбери любой в палитре или введи hex" Foreground="{DynamicResource TextSecondary}" />
-                        <!-- Палитра выбора любого цвета -->
-                        <ColorPicker Color="{Binding AccentColorValue, Mode=TwoWay}"
-                                     HorizontalAlignment="Left" Margin="0,4,0,4" />
+                <!-- ===== Тема ===== -->
+                <Border Classes="card" Margin="0,0,7,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBox Text="{Binding AccentColor, Mode=TwoWay}" PlaceholderText="#6366F1" Width="160" />
-                            <Button Content="Применить" Command="{Binding SetAccentCommand}" CommandParameter="{Binding AccentColor}" />
-                            <Button Content="Сбросить" Command="{Binding ResetAccentCommand}" />
+                            <Border Width="36" Height="36" CornerRadius="11"
+                                    Background="{DynamicResource AccentSoft}"
+                                    BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                                <Path Data="{x:Static ctrl:VectorIcons.Sparkle}" Classes="glyph"
+                                      Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="Тема оформления" FontSize="17" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
                         </StackPanel>
+                        <TextBlock Text="Переключение тёмной, светлой или системной темы."
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="12.5" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="Тёмная" Command="{Binding DarkThemeCommand}" />
+                            <Button Content="Светлая" Command="{Binding LightThemeCommand}" />
+                            <Button Content="Системная" Command="{Binding SystemThemeCommand}" />
+                        </StackPanel>
+                        <Border Classes="chip" HorizontalAlignment="Left">
+                            <TextBlock Text="{Binding ThemeMode, StringFormat={}Текущая: {0}}"
+                                       FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ===== Размер текста ===== -->
+                <Border Classes="card" Margin="7,0,0,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="36" Height="36" CornerRadius="11"
+                                        Background="{DynamicResource AccentSoft}"
+                                        BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                                    <Path Data="{x:Static ctrl:VectorIcons.BookOpen}" Classes="glyph"
+                                          Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Размер текста" FontSize="17" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Classes="pill">
+                                <TextBlock Text="{Binding FontScaleLabel}" Foreground="{DynamicResource Accent}"
+                                           FontWeight="SemiBold" FontSize="11.5" />
+                            </Border>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="−" Command="{Binding FontSmallerCommand}" />
+                            <Button Content="+" Command="{Binding FontBiggerCommand}" />
+                            <Button Content="100%" Command="{Binding FontResetCommand}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="90%" Command="{Binding SetFontScaleCommand}" CommandParameter="0.9" />
+                            <Button Content="110%" Command="{Binding SetFontScaleCommand}" CommandParameter="1.15" />
+                            <Button Content="130%" Command="{Binding SetFontScaleCommand}" CommandParameter="1.3" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ===== Акцент ===== -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="36" Height="36" CornerRadius="11"
+                                Background="{DynamicResource AccentSoft}"
+                                BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                            <Path Data="{x:Static ctrl:VectorIcons.Settings}" Classes="glyph"
+                                  Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Акцентный цвет" FontSize="17" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="Выберите любой цвет в палитре или введите HEX-код."
+                               Foreground="{DynamicResource TextSecondary}" FontSize="12.5" />
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <ColorPicker Color="{Binding AccentColorValue, Mode=TwoWay}" VerticalAlignment="Center" />
+                        <TextBlock Text="Быстрый выбор" Foreground="{DynamicResource TextMuted}"
+                                   VerticalAlignment="Center" FontSize="12" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="Синий" Command="{Binding SetAccentCommand}" CommandParameter="#6366F1" />
                             <Button Content="Фиолетовый" Command="{Binding SetAccentCommand}" CommandParameter="#8B5CF6" />
                             <Button Content="Бирюзовый" Command="{Binding SetAccentCommand}" CommandParameter="#14B8A6" />
                         </StackPanel>
                     </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBox Text="{Binding AccentColor, Mode=TwoWay}" PlaceholderText="#6366F1" Width="170" />
+                        <Button Content="Применить" Command="{Binding SetAccentCommand}" CommandParameter="{Binding AccentColor}" />
+                        <Button Content="Сбросить" Command="{Binding ResetAccentCommand}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
-            <Button Content="Сбросить настройки" Command="{Binding ResetAllCommand}" HorizontalAlignment="Left" />
+            <!-- ===== Другие функции ===== -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Border Width="36" Height="36" CornerRadius="11"
+                                Background="{DynamicResource AccentSoft}"
+                                BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                            <Path Data="{x:Static ctrl:VectorIcons.Learning}" Classes="glyph"
+                                  Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Интерфейс" FontSize="17" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <CheckBox Content="Показывать боковую панель"
+                              IsChecked="{Binding ShowSidebar, Mode=TwoWay}"
+                              IsEnabled="False" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="Скрыть/показать боковую панель" Command="{Binding ToggleSidebarCommand}" />
+                        <Button Content="Уменьшить анимации" Command="{Binding ToggleReduceMotionCommand}" />
+                        <Border Classes="chip">
+                            <TextBlock Text="{Binding ReduceMotion, StringFormat={}Анимации: {0}}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondary}" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Button Classes="danger" Content="Сбросить настройки" Command="{Binding ResetAllCommand}" HorizontalAlignment="Left" />
 
         </StackPanel>
     </ScrollViewer>

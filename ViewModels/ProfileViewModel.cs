@@ -37,6 +37,20 @@ public partial class ProfileViewModel : ViewModelBase
 
     public string[] GradeOptions { get; } = Enumerable.Range(1, 11).Select(i => i.ToString()).ToArray();
 
+    /// <summary>Инициалы для аватара (до 2 букв).</summary>
+    public string Initials
+    {
+        get
+        {
+            var parts = (Name ?? string.Empty)
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) return "?";
+            if (parts.Length == 1)
+                return parts[0].Length >= 1 ? parts[0][..1].ToUpperInvariant() : "?";
+            return string.Concat(parts[0][..1], parts[^1][..1]).ToUpperInvariant();
+        }
+    }
+
     public bool CanSave => IsAuthenticated && !IsSaving && !string.IsNullOrWhiteSpace(EditName);
 
     public ProfileViewModel()
@@ -89,6 +103,12 @@ public partial class ProfileViewModel : ViewModelBase
 
         var name = EditName.Trim();
         if (string.IsNullOrWhiteSpace(name)) { ErrorMessage = "Введите имя."; return; }
+        if (!System.Text.RegularExpressions.Regex.IsMatch(name,
+                @"^[a-zA-Zа-яА-ЯёЁ]+(?:[ \-][a-zA-Zа-яА-ЯёЁ]+)*$"))
+        {
+            ErrorMessage = "Имя может содержать только буквы, пробел и дефис.";
+            return;
+        }
 
         int? grade = null;
         var gradeText = EditGradeText.Trim();
@@ -165,7 +185,13 @@ public partial class ProfileViewModel : ViewModelBase
         _ => "Ученик",
     };
 
-    private void RaiseDerived() => OnPropertyChanged(nameof(CanSave));
+    private void RaiseDerived()
+    {
+        OnPropertyChanged(nameof(CanSave));
+        OnPropertyChanged(nameof(Initials));
+    }
+
+    partial void OnNameChanged(string value) => OnPropertyChanged(nameof(Initials));
 
     partial void OnEditNameChanged(string value)
     {

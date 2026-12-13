@@ -24,6 +24,9 @@ public partial class AchievementsViewModel : ViewModelBase
 
     public bool HasEarned => Earned.Count > 0;
 
+    /// <summary>Процент полученных достижений (0–100).</summary>
+    public double Percent => TotalCount == 0 ? 0 : EarnedCount * 100.0 / TotalCount;
+
     public AchievementsViewModel()
     {
         _isAuthenticated = AuthService.Instance.IsAuthenticated;
@@ -75,5 +78,9 @@ public partial class AchievementsViewModel : ViewModelBase
     [RelayCommand]
     private void Refresh() => Load();
 
-    private void RaiseDerived() => OnPropertyChanged(nameof(HasEarned));
+    private void RaiseDerived()
+    {
+        OnPropertyChanged(nameof(HasEarned));
+        OnPropertyChanged(nameof(Percent));
+    }
 }

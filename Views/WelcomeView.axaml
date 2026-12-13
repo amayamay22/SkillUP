@@ -1,88 +1,205 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:a="using:Avalonia.Animation"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:ctrl="using:SkillUp.Controls"
              x:Class="SkillUp.Views.WelcomeView"
              x:DataType="vm:WelcomeViewModel"
              x:CompileBindings="False">
 
-    <Border Background="{DynamicResource AppBackground}" Padding="32">
+    <Grid ColumnDefinitions="1.1*,1*">
 
-        <Grid RowDefinitions="Auto,*,Auto">
+        <!-- ================= HERO ================= -->
+        <Border Grid.Column="0" Background="{DynamicResource HeroGradient}"
+                Padding="52,48" ClipToBounds="True">
+            <Grid>
+                <!-- Декоративные пятна -->
+                <Ellipse Width="360" Height="360" HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Margin="0,-140,-120,0">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#5A6366F1" Offset="0" />
+                            <GradientStop Color="#006366F1" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="420" Height="420" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                         Margin="-160,0,0,-200">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#4AA855F7" Offset="0" />
+                            <GradientStop Color="#00A855F7" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
 
-            <!-- Шапка -->
-            <StackPanel Grid.Row="0" HorizontalAlignment="Center" Spacing="6" Margin="0,8,0,16">
-                <TextBlock Text="SKILLUP" FontSize="34" FontWeight="Bold"
-                           Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" />
-                <TextBlock Text="Добро пожаловать! Войдите или создайте аккаунт"
-                           Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" />
-            </StackPanel>
+                <StackPanel VerticalAlignment="Center" Spacing="26" MaxWidth="460">
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <Border Width="52" Height="52" CornerRadius="16" Background="{DynamicResource AccentGradient}"
+                                BoxShadow="0 8 24 0 #70000000">
+                            <TextBlock Text="S" FontSize="27" FontWeight="Bold" Foreground="#FFFFFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="SKILLUP" FontSize="26" FontWeight="Bold"
+                                       Foreground="{DynamicResource HeroText}" LetterSpacing="1" />
+                            <TextBlock Text="учись · практикуйся · расти" FontSize="12"
+                                       Foreground="{DynamicResource HeroTextMuted}" />
+                        </StackPanel>
+                    </StackPanel>
 
-            <!-- Контент -->
-            <ScrollViewer Grid.Row="1">
-                <StackPanel Spacing="14" MaxWidth="460" HorizontalAlignment="Center">
+                    <TextBlock Text="Платформа, где знания превращаются в навыки"
+                               FontSize="34" FontWeight="Bold" TextWrapping="Wrap"
+                               Foreground="{DynamicResource HeroText}" LineHeight="44" />
 
-                    <!-- Переключатель Вход / Регистрация -->
-                    <Grid ColumnDefinitions="*,*" Margin="0,0,0,4">
-                        <Button Grid.Column="0" Content="Войти" Command="{Binding ShowLoginCommand}" />
-                        <Button Grid.Column="1" Content="Регистрация" Command="{Binding ShowRegisterCommand}" />
-                    </Grid>
+                    <TextBlock Text="Курсы, уроки, тесты и умное повторение — всё в одном месте. Учитесь в своём темпе и следите за прогрессом."
+                               FontSize="14.5" TextWrapping="Wrap" LineHeight="23"
+                               Foreground="{DynamicResource HeroTextMuted}" />
 
-                    <!-- ============ ВХОД ============ -->
+                    <StackPanel Spacing="14" Margin="0,6,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <Border Width="38" Height="38" CornerRadius="11" Background="#22FFFFFF">
+                                <Path Data="{x:Static ctrl:VectorIcons.Learning}" Classes="glyph"
+                                      Stroke="#FFFFFF" Width="20" Height="20" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="Структурированные курсы" FontWeight="SemiBold" FontSize="13.5"
+                                           Foreground="{DynamicResource HeroText}" />
+                                <TextBlock Text="Уроки, материалы и тесты по шагам" FontSize="12"
+                                           Foreground="{DynamicResource HeroTextMuted}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <Border Width="38" Height="38" CornerRadius="11" Background="#22FFFFFF">
+                                <Path Data="{x:Static ctrl:VectorIcons.Results}" Classes="glyph"
+                                      Stroke="#FFFFFF" Width="20" Height="20" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="Видимый прогресс" FontWeight="SemiBold" FontSize="13.5"
+                                           Foreground="{DynamicResource HeroText}" />
+                                <TextBlock Text="Статистика, результаты и достижения" FontSize="12"
+                                           Foreground="{DynamicResource HeroTextMuted}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <Border Width="38" Height="38" CornerRadius="11" Background="#22FFFFFF">
+                                <Path Data="{x:Static ctrl:VectorIcons.Review}" Classes="glyph"
+                                      Stroke="#FFFFFF" Width="20" Height="20" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="Умное повторение" FontWeight="SemiBold" FontSize="13.5"
+                                           Foreground="{DynamicResource HeroText}" />
+                                <TextBlock Text="Карточки SM-2 не дадут забыть важное" FontSize="12"
+                                           Foreground="{DynamicResource HeroTextMuted}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock VerticalAlignment="Bottom"
+                           Text="Бесплатно · ваши данные хранятся локально"
+                           FontSize="11" Foreground="{DynamicResource HeroTextMuted}" />
+            </Grid>
+        </Border>
+
+        <!-- ================= AUTH ================= -->
+        <Border Grid.Column="1" Background="{DynamicResource AppBackground}" Padding="40,32">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="430" VerticalAlignment="Center" Spacing="16">
+
+                    <StackPanel Spacing="3" Margin="2,0,0,4">
+                        <TextBlock Text="С возвращением" FontSize="23" FontWeight="Bold" />
+                        <TextBlock Text="Войдите или создайте аккаунт, чтобы начать."
+                                   Classes="muted" />
+                    </StackPanel>
+
+                    <!-- Переключатель -->
+                    <Border Classes="glass" Padding="5" CornerRadius="14">
+                        <Grid ColumnDefinitions="*,*">
+                            <Button Grid.Column="0" Classes="accent" Content="Вход"
+                                    Command="{Binding ShowLoginCommand}" />
+                            <Button Grid.Column="1" Classes="ghost" Content="Регистрация"
+                                    Command="{Binding ShowRegisterCommand}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- ВХОД -->
                     <Border Classes="card" IsVisible="{Binding IsRegisterMode, Converter={x:Static BoolConverters.Not}}">
                         <StackPanel Spacing="12">
-                            <TextBlock Text="Вход" FontSize="18" FontWeight="SemiBold" />
-                            <TextBox Text="{Binding Email, Mode=TwoWay}" PlaceholderText="Email" />
-                            <TextBox Text="{Binding Password, Mode=TwoWay}" PlaceholderText="Пароль" PasswordChar="●" />
+                            <TextBlock Text="Вход в аккаунт" FontSize="17" FontWeight="SemiBold" />
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Email" Classes="caption" />
+                                <TextBox Text="{Binding Email, Mode=TwoWay}" PlaceholderText="name@example.com" />
+                            </StackPanel>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Пароль" Classes="caption" />
+                                <TextBox Text="{Binding Password, Mode=TwoWay}" PlaceholderText="••••••••" PasswordChar="●" />
+                            </StackPanel>
                             <Button Classes="accent" Content="Войти" Command="{Binding LoginCommand}"
+                                    HorizontalAlignment="Stretch" Margin="0,4,0,0"
                                     IsEnabled="{Binding IsBusy, Converter={x:Static BoolConverters.Not}}" />
                         </StackPanel>
                     </Border>
 
-                    <!-- ============ РЕГИСТРАЦИЯ ============ -->
+                    <!-- РЕГИСТРАЦИЯ -->
                     <Border Classes="card" IsVisible="{Binding IsRegisterMode}">
-                        <StackPanel Spacing="12">
-                            <TextBlock Text="Регистрация" FontSize="18" FontWeight="SemiBold" />
-                            <TextBox Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Имя" />
-                            <TextBox Text="{Binding Email, Mode=TwoWay}" PlaceholderText="Email" />
-                            <TextBox Text="{Binding Password, Mode=TwoWay}" PlaceholderText="Пароль" PasswordChar="●" />
-                            <TextBox Text="{Binding ConfirmPassword, Mode=TwoWay}" PlaceholderText="Повторите пароль" PasswordChar="●" />
+                        <StackPanel Spacing="11">
+                            <TextBlock Text="Создание аккаунта" FontSize="17" FontWeight="SemiBold" />
+
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Имя" Classes="caption" />
+                                <TextBox Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Ваше имя" />
+                            </StackPanel>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Email" Classes="caption" />
+                                <TextBox Text="{Binding Email, Mode=TwoWay}" PlaceholderText="name@example.com" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*">
+                                <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,6,0">
+                                    <TextBlock Text="Пароль" Classes="caption" />
+                                    <TextBox Text="{Binding Password, Mode=TwoWay}" PasswordChar="●" PlaceholderText="••••••••" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5" Margin="6,0,0,0">
+                                    <TextBlock Text="Повторите" Classes="caption" />
+                                    <TextBox Text="{Binding ConfirmPassword, Mode=TwoWay}" PasswordChar="●" PlaceholderText="••••••••" />
+                                </StackPanel>
+                            </Grid>
 
                             <CheckBox Content="Я преподаватель" IsChecked="{Binding IsTeacher, Mode=TwoWay}" />
 
-                            <!-- Доп. возможность: выбор класса -->
-                            <StackPanel Spacing="4" IsVisible="{Binding IsTeacher, Converter={x:Static BoolConverters.Not}}">
-                                <TextBlock Text="Класс (можно выбрать сейчас или позже в профиле)" FontSize="12" Foreground="{DynamicResource TextSecondary}" />
+                            <StackPanel Spacing="5" IsVisible="{Binding IsTeacher, Converter={x:Static BoolConverters.Not}}">
+                                <TextBlock Text="Класс (можно выбрать позже)" Classes="caption" />
                                 <ComboBox ItemsSource="{Binding Grades}" SelectedItem="{Binding Grade, Mode=TwoWay}"
-                                          PlaceholderText="Класс" HorizontalAlignment="Left" MinWidth="120" />
+                                          PlaceholderText="Выберите класс" HorizontalAlignment="Stretch" />
                             </StackPanel>
 
                             <Button Classes="accent" Content="Создать аккаунт" Command="{Binding RegisterCommand}"
+                                    HorizontalAlignment="Stretch" Margin="0,4,0,0"
                                     IsEnabled="{Binding IsBusy, Converter={x:Static BoolConverters.Not}}" />
                         </StackPanel>
                     </Border>
 
                     <!-- Ошибка -->
-                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}"
+                               TextWrapping="Wrap" Margin="2,0" />
 
-                    <!-- ============ Акцентный цвет ============ -->
-                    <Border Classes="card">
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="Акцентный цвет" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock Text="Выберите любой цвет палитрой (также можно позже в Настройках)."
-                                       FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
-                            <ColorPicker Color="{Binding AccentColorValue, Mode=TwoWay}" HorizontalAlignment="Left" />
-                        </StackPanel>
+                    <!-- Акцент -->
+                    <Border Classes="card" Padding="16">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Text="Акцентный цвет" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock Text="Подберите настроение интерфейса под себя." FontSize="11.5"
+                                           Classes="muted" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ColorPicker Grid.Column="1" Color="{Binding AccentColorValue, Mode=TwoWay}"
+                                         VerticalAlignment="Center" />
+                        </Grid>
                     </Border>
 
                 </StackPanel>
             </ScrollViewer>
-
-            <!-- Низ -->
-            <TextBlock Grid.Row="2" Text="Бесплатно · без платных подписок · ваши данные локально"
-                       FontSize="11" Foreground="{DynamicResource TextMuted}"
-                       HorizontalAlignment="Center" Margin="0,12,0,0" />
-
-        </Grid>
-    </Border>
+        </Border>
+    </Grid>
 </UserControl>

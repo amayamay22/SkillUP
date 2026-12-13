@@ -1,72 +1,166 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SkillUp.ViewModels"
+             xmlns:ctrl="using:SkillUp.Controls"
              x:Class="SkillUp.Views.ReviewView"
              x:DataType="vm:ReviewViewModel"
              x:CompileBindings="False">
     <ScrollViewer>
-        <StackPanel Margin="28" Spacing="18">
+        <StackPanel Margin="30,26" Spacing="20">
 
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Bold" />
-                <Button Grid.Column="1" Content="Обновить" VerticalAlignment="Center" Command="{Binding RefreshCommand}" />
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Heading}" Classes="pageTitle" />
+                    <TextBlock Text="Интервальное повторение по системе SM-2 — не дайте знаниям забыться."
+                               Classes="muted" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="soft" Content="Обновить" VerticalAlignment="Center"
+                        Command="{Binding RefreshCommand}" />
             </Grid>
 
-            <Border Classes="card" IsVisible="{Binding !IsAuthenticated}">
-                <TextBlock Text="Войдите в аккаунт, чтобы повторять карточки." Foreground="{DynamicResource TextSecondary}" />
+            <Border Classes="card emptyState" IsVisible="{Binding !IsAuthenticated}">
+                <StackPanel Spacing="12" HorizontalAlignment="Center">
+                    <Border Width="60" Height="60" CornerRadius="18"
+                            Background="{DynamicResource AccentSoft}"
+                            BorderBrush="{DynamicResource AccentLine}" BorderThickness="1"
+                            HorizontalAlignment="Center">
+                        <Path Data="{x:Static ctrl:VectorIcons.Review}" Classes="glyph"
+                              Stroke="{DynamicResource Accent}" Width="26" Height="26" Stretch="Uniform"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Войдите в аккаунт, чтобы повторять карточки."
+                               Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" />
+                </StackPanel>
             </Border>
 
             <!-- Сводка -->
-            <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
-                <StackPanel Orientation="Horizontal" Spacing="14">
-                    <TextBlock Text="{Binding DueCount, StringFormat={}К повторению сегодня: {0}}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding TotalCount, StringFormat={}всего карточек: {0}}" Foreground="{DynamicResource TextMuted}" />
-                    <TextBlock Text="{Binding ReviewedThisSession, StringFormat={}повторено в этой сессии: {0}}" Foreground="{DynamicResource Success}" />
-                </StackPanel>
-            </Border>
+            <UniformGrid Columns="3" IsVisible="{Binding IsAuthenticated}" Margin="-7,0">
+                <Border Classes="card" Margin="7">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="К ПОВТОРЕНИЮ" Classes="eyebrow" />
+                        <TextBlock Text="{Binding DueCount}" FontSize="30" FontWeight="Bold"
+                                   Foreground="{DynamicResource Accent}" />
+                        <TextBlock Text="сегодня" Classes="caption" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" Margin="7">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="ВСЕГО КАРТОЧЕК" Classes="eyebrow" />
+                        <TextBlock Text="{Binding TotalCount}" FontSize="30" FontWeight="Bold" />
+                        <TextBlock Text="в колоде" Classes="caption" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" Margin="7">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="ПОВТОРЕНО" Classes="eyebrow" />
+                        <TextBlock Text="{Binding ReviewedThisSession}" FontSize="30" FontWeight="Bold"
+                                   Foreground="{DynamicResource Success}" />
+                        <TextBlock Text="в этой сессии" Classes="caption" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
 
             <!-- Карточка -->
-            <Border Classes="card" IsVisible="{Binding HasCurrent}">
-                <StackPanel Spacing="14">
-                    <TextBlock Text="{Binding Current.Front}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <Button Content="Показать ответ" Command="{Binding RevealBackCommand}" IsVisible="{Binding !ShowBack}" HorizontalAlignment="Left" />
+            <Border Classes="hero" IsVisible="{Binding HasCurrent}">
+                <Grid>
+                    <Ellipse Width="260" Height="260" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                             Margin="0,0,-70,-90" IsHitTestVisible="False">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#4F22D3EE" Offset="0" />
+                                <GradientStop Color="#0022D3EE" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
 
-                    <Border IsVisible="{Binding ShowBack}" Background="{DynamicResource SurfaceAlt}" CornerRadius="12" Padding="14">
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="Ответ:" Foreground="{DynamicResource TextMuted}" />
-                            <TextBlock Text="{Binding Current.Back}" TextWrapping="Wrap" Foreground="{DynamicResource Success}" />
+                    <StackPanel Spacing="16">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Border Classes="pill" Background="{DynamicResource HeroPanel}"
+                                    BorderBrush="{DynamicResource HeroPanelBorder}">
+                                <TextBlock Text="КАРТОЧКА" FontSize="9.5" FontWeight="Bold"
+                                           LetterSpacing="1.6" Foreground="{DynamicResource HeroTextMuted}" />
+                            </Border>
                         </StackPanel>
-                    </Border>
 
-                    <!-- SM-2 оценка -->
-                    <StackPanel Spacing="8" IsVisible="{Binding ShowBack}">
-                        <TextBlock Text="Насколько легко вспомнилось?" Foreground="{DynamicResource TextSecondary}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="Снова (0)" Command="{Binding ReviewCommand}" CommandParameter="0" />
-                            <Button Content="Трудно (3)" Command="{Binding ReviewCommand}" CommandParameter="3" />
-                            <Button Classes="accent" Content="Нормально (4)" Command="{Binding ReviewCommand}" CommandParameter="4" />
-                            <Button Classes="accent" Content="Легко (5)" Command="{Binding ReviewCommand}" CommandParameter="5" />
+                        <TextBlock Text="{Binding Current.Front}" FontSize="22" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource HeroText}"
+                                   LineHeight="32" />
+
+                        <Button Content="Показать ответ" Command="{Binding RevealBackCommand}"
+                                IsVisible="{Binding !ShowBack}" HorizontalAlignment="Left" />
+
+                        <Border IsVisible="{Binding ShowBack}" Background="{DynamicResource HeroPanel}"
+                                BorderBrush="{DynamicResource HeroPanelBorder}" BorderThickness="1"
+                                CornerRadius="14" Padding="16">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="ОТВЕТ" Classes="eyebrow"
+                                           Foreground="{DynamicResource HeroTextMuted}" />
+                                <TextBlock Text="{Binding Current.Back}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource HeroText}" FontSize="15"
+                                           LineHeight="24" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- SM-2 оценка -->
+                        <StackPanel Spacing="10" IsVisible="{Binding ShowBack}">
+                            <TextBlock Text="Насколько легко вспомнилось?"
+                                       Foreground="{DynamicResource HeroTextMuted}" FontSize="12.5" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Снова" Command="{Binding ReviewCommand}" CommandParameter="0" />
+                                <Button Content="Трудно" Command="{Binding ReviewCommand}" CommandParameter="3" />
+                                <Button Classes="accent" Content="Нормально" Command="{Binding ReviewCommand}" CommandParameter="4" />
+                                <Button Classes="accent" Content="Легко" Command="{Binding ReviewCommand}" CommandParameter="5" />
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </Grid>
             </Border>
 
             <!-- Пусто -->
-            <Border Classes="card" IsVisible="{Binding IsEmpty}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="На сегодня всё повторено 🎉" FontWeight="SemiBold" />
-                    <TextBlock Text="Добавьте свои карточки или импортируйте вопросы тестов." Foreground="{DynamicResource TextSecondary}" />
+            <Border Classes="card emptyState" IsVisible="{Binding IsEmpty}">
+                <StackPanel Spacing="12" HorizontalAlignment="Center">
+                    <Border Width="64" Height="64" CornerRadius="20"
+                            Background="{DynamicResource SuccessSoft}">
+                        <Path Data="{x:Static ctrl:VectorIcons.CheckCircle}" Classes="glyph"
+                              Stroke="{DynamicResource Success}" Width="30" Height="30" Stretch="Uniform"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="На сегодня всё повторено" FontSize="17" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Добавьте свои карточки или импортируйте вопросы тестов."
+                               Foreground="{DynamicResource TextSecondary}" TextAlignment="Center"
+                               TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
             <!-- Добавить свою карточку -->
             <Border Classes="card" IsVisible="{Binding IsAuthenticated}">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Своя карточка" FontWeight="SemiBold" />
-                    <TextBox Text="{Binding NewFront, Mode=TwoWay}" PlaceholderText="Лицевая сторона (вопрос)" />
-                    <TextBox Text="{Binding NewBack, Mode=TwoWay}" PlaceholderText="Обратная сторона (ответ)" />
+                <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Button Content="Добавить карточку" Command="{Binding AddCustomCardCommand}" />
+                        <Border Width="36" Height="36" CornerRadius="11"
+                                Background="{DynamicResource AccentSoft}"
+                                BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                            <Path Data="{x:Static ctrl:VectorIcons.Sparkle}" Classes="glyph"
+                                  Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Своя карточка" FontSize="17" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel Spacing="6" Margin="0,0,6,0">
+                            <TextBlock Text="Вопрос" Classes="caption" />
+                            <TextBox Text="{Binding NewFront, Mode=TwoWay}" PlaceholderText="Лицевая сторона" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6" Margin="6,0,0,0">
+                            <TextBlock Text="Ответ" Classes="caption" />
+                            <TextBox Text="{Binding NewBack, Mode=TwoWay}" PlaceholderText="Обратная сторона" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Classes="accent" Content="Добавить карточку" Command="{Binding AddCustomCardCommand}" />
                         <Button Content="Импортировать вопросы тестов" Command="{Binding ImportQuestionsCommand}" />
                     </StackPanel>
                 </StackPanel>
