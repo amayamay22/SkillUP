@@ -25,7 +25,7 @@
                             BorderBrush="{DynamicResource AccentLine}" BorderThickness="1"
                             HorizontalAlignment="Center">
                         <Path Data="{x:Static ctrl:VectorIcons.Review}" Classes="glyph"
-                              Stroke="{DynamicResource Accent}" Width="26" Height="26" Stretch="Uniform"
+                              Stroke="{DynamicResource AccentText}" Width="26" Height="26" Stretch="Uniform"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="Войдите в аккаунт, чтобы повторять карточки."
@@ -39,7 +39,7 @@
                     <StackPanel Spacing="6">
                         <TextBlock Text="К ПОВТОРЕНИЮ" Classes="eyebrow" />
                         <TextBlock Text="{Binding DueCount}" FontSize="30" FontWeight="Bold"
-                                   Foreground="{DynamicResource Accent}" />
+                                   Foreground="{DynamicResource AccentText}" />
                         <TextBlock Text="сегодня" Classes="caption" />
                     </StackPanel>
                 </Border>
@@ -64,14 +64,8 @@
             <Border Classes="hero" IsVisible="{Binding HasCurrent}">
                 <Grid>
                     <Ellipse Width="260" Height="260" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                             Margin="0,0,-70,-90" IsHitTestVisible="False">
-                        <Ellipse.Fill>
-                            <RadialGradientBrush>
-                                <GradientStop Color="#4F22D3EE" Offset="0" />
-                                <GradientStop Color="#0022D3EE" Offset="1" />
-                            </RadialGradientBrush>
-                        </Ellipse.Fill>
-                    </Ellipse>
+                             Margin="0,0,-70,-90" IsHitTestVisible="False"
+                             Fill="{DynamicResource Accent2SpotBrush}" />
 
                     <StackPanel Spacing="16">
                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -141,7 +135,7 @@
                                 Background="{DynamicResource AccentSoft}"
                                 BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
                             <Path Data="{x:Static ctrl:VectorIcons.Sparkle}" Classes="glyph"
-                                  Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                  Stroke="{DynamicResource AccentText}" Width="18" Height="18" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="Своя карточка" FontSize="17" FontWeight="SemiBold"

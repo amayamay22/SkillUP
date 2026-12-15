@@ -29,6 +29,7 @@
 
                     <!-- Accent -->
                     <SolidColorBrush x:Key="Accent" Color="#6366F1" />
+                    <SolidColorBrush x:Key="AccentText" Color="#6366F1" />
                     <SolidColorBrush x:Key="AccentHover" Color="#7C83FF" />
                     <SolidColorBrush x:Key="AccentPressed" Color="#4F46E5" />
                     <SolidColorBrush x:Key="AccentSoft" Color="#2A6366F1" />
@@ -44,6 +45,18 @@
                         <GradientStop Color="#22D3EE" Offset="0" />
                         <GradientStop Color="#6366F1" Offset="1" />
                     </LinearGradientBrush>
+                    <RadialGradientBrush x:Key="AccentSpotBrush">
+                        <GradientStop Color="#4F6366F1" Offset="0" />
+                        <GradientStop Color="#006366F1" Offset="1" />
+                    </RadialGradientBrush>
+                    <RadialGradientBrush x:Key="AccentGradientSpotBrush">
+                        <GradientStop Color="#4FA855F7" Offset="0" />
+                        <GradientStop Color="#00A855F7" Offset="1" />
+                    </RadialGradientBrush>
+                    <RadialGradientBrush x:Key="Accent2SpotBrush">
+                        <GradientStop Color="#4F22D3EE" Offset="0" />
+                        <GradientStop Color="#0022D3EE" Offset="1" />
+                    </RadialGradientBrush>
                     <LinearGradientBrush x:Key="SuccessGradient" StartPoint="0%,0%" EndPoint="100%,100%">
                         <GradientStop Color="#10B981" Offset="0" />
                         <GradientStop Color="#34D399" Offset="1" />
@@ -103,6 +116,7 @@
 
                     <!-- Accent -->
                     <SolidColorBrush x:Key="Accent" Color="#5457EE" />
+                    <SolidColorBrush x:Key="AccentText" Color="#5457EE" />
                     <SolidColorBrush x:Key="AccentHover" Color="#6B6DFF" />
                     <SolidColorBrush x:Key="AccentPressed" Color="#4338CA" />
                     <SolidColorBrush x:Key="AccentSoft" Color="#1F5457EE" />
@@ -118,6 +132,18 @@
                         <GradientStop Color="#06B6D4" Offset="0" />
                         <GradientStop Color="#5457EE" Offset="1" />
                     </LinearGradientBrush>
+                    <RadialGradientBrush x:Key="AccentSpotBrush">
+                        <GradientStop Color="#4F5457EE" Offset="0" />
+                        <GradientStop Color="#005457EE" Offset="1" />
+                    </RadialGradientBrush>
+                    <RadialGradientBrush x:Key="AccentGradientSpotBrush">
+                        <GradientStop Color="#4FA21FEB" Offset="0" />
+                        <GradientStop Color="#00A21FEB" Offset="1" />
+                    </RadialGradientBrush>
+                    <RadialGradientBrush x:Key="Accent2SpotBrush">
+                        <GradientStop Color="#4F06B6D4" Offset="0" />
+                        <GradientStop Color="#0006B6D4" Offset="1" />
+                    </RadialGradientBrush>
                     <LinearGradientBrush x:Key="SuccessGradient" StartPoint="0%,0%" EndPoint="100%,100%">
                         <GradientStop Color="#059669" Offset="0" />
                         <GradientStop Color="#10B981" Offset="1" />
@@ -198,7 +224,7 @@
 
     <Style Selector="Border.card:pointerover">
         <Setter Property="BorderBrush" Value="{DynamicResource AccentLine}" />
-        <Setter Property="BoxShadow" Value="0 10 30 0 #40000000, 0 0 22 0 #296366F1, 0 1 0 0 #14FFFFFF" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AccentCardHoverShadow}" />
     </Style>
 
     <!-- Interactive (clickable) card -->
@@ -212,9 +238,9 @@
     </Style>
     <Style Selector="Border.interactive:pointerover">
         <Setter Property="Background" Value="{DynamicResource CardHover}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentText}" />
         <Setter Property="RenderTransform" Value="scale(1.012)" />
-        <Setter Property="BoxShadow" Value="0 12 34 0 #48000000, 0 0 26 0 #336366F1, 0 1 0 0 #1FFFFFFF" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AccentInteractiveShadow}" />
     </Style>
 
     <!-- Glass panel -->
@@ -252,8 +278,11 @@
         </Setter>
     </Style>
 
-    <Style Selector="Button:pointerover /template/ ContentPresenter">
+    <!-- Наведение меняет фон самой кнопки (не ContentPresenter), поэтому текст
+         никогда не оказывается в отдельном прямоугольнике поверх кнопки. -->
+    <Style Selector="Button:pointerover">
         <Setter Property="Background" Value="{DynamicResource CardHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>
 
     <Style Selector="Button.accent">
@@ -263,21 +292,23 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.accent /template/ Border">
-        <Setter Property="BoxShadow" Value="0 6 18 0 #596366F1" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AccentButtonShadow}" />
     </Style>
     <Style Selector="Button.accent:pointerover /template/ Border">
-        <Setter Property="BoxShadow" Value="0 8 24 0 #776366F1" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AccentButtonHoverShadow}" />
     </Style>
     <Style Selector="Button.accent:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
         <Setter Property="Opacity" Value="0.96" />
     </Style>
     <Style Selector="Button.accent:pressed">
         <Setter Property="Background" Value="{DynamicResource AccentPressed}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
     </Style>
 
     <Style Selector="Button.soft">
         <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
-        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AccentLine}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
@@ -291,8 +322,9 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
     </Style>
-    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+    <Style Selector="Button.ghost:pointerover">
         <Setter Property="Background" Value="{DynamicResource CardHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>
 
     <Style Selector="Button.danger">
@@ -304,6 +336,49 @@
         <Setter Property="Background" Value="{DynamicResource Danger}" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Круглая иконка-кнопка (камера на аватаре и т.п.) -->
+    <Style Selector="Button.circleIcon">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="17" />
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.circleIcon:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- Плитка выбора аватара в галерее профиля -->
+    <Style Selector="Button.avatarOption">
+        <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="8,10,8,8" />
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.avatarOption:pointerover">
+        <Setter Property="Background" Value="{DynamicResource CardHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentText}" />
+    </Style>
+    <Style Selector="Button.avatarOption.selected">
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentText}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="Button.avatarOption.selected:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentText}" />
     </Style>
 
     <!-- ============================================================
@@ -325,7 +400,7 @@
         </Setter>
     </Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentText}" />
     </Style>
 
     <Style Selector="ComboBox">
@@ -398,7 +473,7 @@
         <Setter Property="Stroke" Value="{DynamicResource TextSecondary}" />
     </Style>
     <Style Selector="ListBox.nav ListBoxItem:selected Path.navIcon">
-        <Setter Property="Stroke" Value="{DynamicResource Accent}" />
+        <Setter Property="Stroke" Value="{DynamicResource AccentText}" />
         <Setter Property="StrokeThickness" Value="2.1" />
     </Style>
 
@@ -441,7 +516,7 @@
         <Setter Property="Padding" Value="28" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{DynamicResource AccentLine}" />
-        <Setter Property="BoxShadow" Value="0 16 44 0 #44000000, 0 0 40 0 #296366F1" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AccentHeroShadow}" />
         <Setter Property="ClipToBounds" Value="True" />
     </Style>
 
@@ -499,7 +574,7 @@
     </Style>
     <Style Selector="Border.statCard:pointerover">
         <Setter Property="Background" Value="{DynamicResource CardHover}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentText}" />
     </Style>
 
     <Style Selector="Border.userCard">

@@ -5,7 +5,7 @@ namespace SkillUp.Controls;
 
 /// <summary>
 /// Готовые градиентные палитры для «обложек» карточек и плиток по предмету.
-/// Возвращает кисть, гармоничную с темой, независимо от текущего акцента.
+/// Основная (фирменная) палитра следует за выбранным акцентом, остальные — цвета предметов.
 /// </summary>
 public static class ArtPalette
 {
@@ -20,7 +20,26 @@ public static class ArtPalette
         },
     };
 
+    // Фирменный градиент: обновляется из SettingsService при смене акцента.
     private static readonly LinearGradientBrush Indigo = Gradient("#6366F1", "#A855F7");
+
+    /// <summary>Обновить фирменный градиент под текущий акцент.</summary>
+    public static void SetAccent(Color from, Color to)
+    {
+        if (Indigo.GradientStops.Count >= 2)
+        {
+            Indigo.GradientStops[0].Color = from;
+            Indigo.GradientStops[1].Color = to;
+        }
+        else
+        {
+            Indigo.GradientStops = new GradientStops
+            {
+                new GradientStop(from, 0),
+                new GradientStop(to, 1),
+            };
+        }
+    }
     private static readonly LinearGradientBrush Sky = Gradient("#0EA5E9", "#22D3EE");
     private static readonly LinearGradientBrush Mint = Gradient("#10B981", "#34D399");
     private static readonly LinearGradientBrush Amber = Gradient("#F59E0B", "#F97316");

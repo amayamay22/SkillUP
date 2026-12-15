@@ -88,7 +88,7 @@
                             BorderBrush="{DynamicResource AccentLine}" BorderThickness="1"
                             HorizontalAlignment="Center">
                         <Path Data="{x:Static ctrl:VectorIcons.Results}" Classes="glyph"
-                              Stroke="{DynamicResource Accent}" Width="26" Height="26" Stretch="Uniform"
+                              Stroke="{DynamicResource AccentText}" Width="26" Height="26" Stretch="Uniform"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="Пока нет ни одной попытки. Пройдите тест — результат появится здесь."
@@ -108,7 +108,7 @@
                             <Grid ColumnDefinitions="*,Auto,Auto">
                                 <StackPanel Spacing="5" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding TestTitle}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource Accent}" FontSize="12.5" />
+                                    <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource AccentText}" FontSize="12.5" />
                                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,3,0,0">
                                         <TextBlock Foreground="{DynamicResource TextSecondary}" FontSize="12"
                                                    Text="{Binding Result.Score, StringFormat={}{0} балл(ов)}" />
@@ -118,7 +118,7 @@
                                     </StackPanel>
                                     <Button Classes="ghost" Content="Разбор по вопросам"
                                             HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0,4"
-                                            Foreground="{DynamicResource Accent}"
+                                            Foreground="{DynamicResource AccentText}"
                                             Command="{Binding #Root.DataContext.ShowDetailsCommand}"
                                             CommandParameter="{Binding}" />
                                 </StackPanel>
@@ -160,7 +160,7 @@
                             <TextBlock Text="{Binding SelectedResult.TestTitle}"
                                        FontWeight="SemiBold" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding SelectedResult.CourseTitle}"
-                                       Foreground="{DynamicResource Accent}" />
+                                       Foreground="{DynamicResource AccentText}" />
                         </StackPanel>
                         <Button Grid.Column="1" Content="Закрыть" VerticalAlignment="Top"
                                 Command="{Binding ClearDetailsCommand}" />

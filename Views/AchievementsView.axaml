@@ -28,7 +28,7 @@
                             BorderBrush="{DynamicResource AccentLine}" BorderThickness="1"
                             HorizontalAlignment="Center">
                         <Path Data="{x:Static ctrl:VectorIcons.Achievements}" Classes="glyph"
-                              Stroke="{DynamicResource Accent}" Width="26" Height="26" Stretch="Uniform"
+                              Stroke="{DynamicResource AccentText}" Width="26" Height="26" Stretch="Uniform"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="Войдите в аккаунт, чтобы видеть достижения."
@@ -73,7 +73,7 @@
                 <TextBlock Text="Все достижения" Classes="sectionTitle" VerticalAlignment="Center" />
                 <Border Grid.Column="1" Classes="pill">
                     <TextBlock Text="{Binding TotalCount, StringFormat={}{0} всего}" FontSize="11"
-                               FontWeight="SemiBold" Foreground="{DynamicResource Accent}" />
+                               FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
                 </Border>
             </Grid>
 

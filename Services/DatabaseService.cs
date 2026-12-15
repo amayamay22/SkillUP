@@ -37,6 +37,7 @@ public sealed class DatabaseService
     {
         using var conn = OpenConnection();
         CreateSchema(conn);
+        EnsureUserAvatarColumn(conn);
         SeedIfEmpty(conn);
         // Этап: полноценные учебные материалы для встроенных уроков/курсов (и для уже существующей БД).
         // Аддитивно при первом заполнении; удалённые пользователем курсы потом не восстанавливаем.
@@ -66,6 +67,7 @@ public sealed class DatabaseService
             PasswordSalt TEXT NOT NULL,
             Role         INTEGER NOT NULL DEFAULT 0,
             Grade        INTEGER NULL,
+            AvatarKey    TEXT NOT NULL DEFAULT '',
             CreatedAt    TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
@@ -189,6 +191,34 @@ public sealed class DatabaseService
         using var cmd = conn.CreateCommand();
         cmd.CommandText = sql;
         cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// Аддитивная миграция: в уже существующей БД добавляет Users.AvatarKey,
+    /// если колонки ещё нет. Схему существующих таблиц не пересоздаёт.
+    /// </summary>
+    private static void EnsureUserAvatarColumn(SqliteConnection conn)
+    {
+        var hasColumn = false;
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "PRAGMA table_info(Users)";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                if (string.Equals(reader.GetString(1), "AvatarKey", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasColumn = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasColumn) return;
+
+        using var alter = conn.CreateCommand();
+        alter.CommandText = "ALTER TABLE Users ADD COLUMN AvatarKey TEXT NOT NULL DEFAULT ''";
+        alter.ExecuteNonQuery();
     }
 
     private static void SeedIfEmpty(SqliteConnection conn)

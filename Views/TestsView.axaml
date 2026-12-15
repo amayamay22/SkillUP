@@ -27,7 +27,7 @@
                             BorderBrush="{DynamicResource AccentLine}" BorderThickness="1"
                             HorizontalAlignment="Center">
                         <Path Data="{x:Static ctrl:VectorIcons.Tests}" Classes="glyph"
-                              Stroke="{DynamicResource Accent}" Width="26" Height="26" Stretch="Uniform"
+                              Stroke="{DynamicResource AccentText}" Width="26" Height="26" Stretch="Uniform"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="Тестов пока нет." Foreground="{DynamicResource TextSecondary}" />
@@ -53,7 +53,7 @@
 
                                 <StackPanel Grid.Column="1" Margin="16,0,16,0" Spacing="6" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Test.Title}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Text="{Binding CourseTitle}" Foreground="{DynamicResource AccentText}" FontWeight="SemiBold" FontSize="12.5" />
                                     <TextBlock Text="{Binding Test.Description}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" MaxLines="2" />
                                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
                                         <Border Classes="chip">

@@ -110,6 +110,17 @@ public sealed class UserRepository
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>Обновить ключ аватара пользователя. Схему не меняет.</summary>
+    public void UpdateAvatar(int id, string avatarKey)
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE Users SET AvatarKey = $a WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$a", avatarKey ?? string.Empty);
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
+    }
+
     private static User Map(SqliteDataReader r) => new()
     {
         Id = r.GetInt32(r.GetOrdinal("Id")),
@@ -119,8 +130,22 @@ public sealed class UserRepository
         PasswordSalt = r.GetString(r.GetOrdinal("PasswordSalt")),
         Role = (UserRole)r.GetInt32(r.GetOrdinal("Role")),
         Grade = r.IsDBNull(r.GetOrdinal("Grade")) ? null : r.GetInt32(r.GetOrdinal("Grade")),
+        AvatarKey = ReadAvatarKey(r),
         CreatedAt = DateTime.Parse(r.GetString(r.GetOrdinal("CreatedAt"))),
     };
+
+    private static string ReadAvatarKey(SqliteDataReader r)
+    {
+        try
+        {
+            var ordinal = r.GetOrdinal("AvatarKey");
+            return r.IsDBNull(ordinal) ? string.Empty : r.GetString(ordinal);
+        }
+        catch (IndexOutOfRangeException)
+        {
+            return string.Empty;
+        }
+    }
 
     private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 }

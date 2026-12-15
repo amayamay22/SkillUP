@@ -1,3 +1,4 @@
+using SkillUp.Controls;
 using SkillUp.Models;
 
 namespace SkillUp.Services;
@@ -80,6 +81,22 @@ public sealed class AuthService
         _users.UpdateProfile(CurrentUser.Id, name, grade);
 
         // перечитать из БД, чтобы сессия совпадала с сохранённым
+        CurrentUser = _users.GetById(CurrentUser.Id) ?? CurrentUser;
+        Changed?.Invoke();
+        return (true, null);
+    }
+
+    /// <summary>Сменить аватар текущего пользователя (ключ пресета из AvatarCatalog; "" = инициалы).</summary>
+    public (bool Ok, string? Error) UpdateAvatar(string? avatarKey)
+    {
+        if (CurrentUser is null)
+            return (false, "Нужно войти в аккаунт.");
+
+        var key = (avatarKey ?? string.Empty).Trim();
+        if (!AvatarCatalog.IsValidKey(key))
+            return (false, "Такой аватар недоступен.");
+
+        _users.UpdateAvatar(CurrentUser.Id, key);
         CurrentUser = _users.GetById(CurrentUser.Id) ?? CurrentUser;
         Changed?.Invoke();
         return (true, null);

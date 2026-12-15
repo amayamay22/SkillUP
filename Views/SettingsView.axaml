@@ -19,33 +19,49 @@
                 <!-- ===== Тема ===== -->
                 <Border Classes="card" Margin="0,0,7,0" VerticalAlignment="Top">
                     <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="36" Height="36" CornerRadius="11"
+                                        Background="{DynamicResource AccentSoft}"
+                                        BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                                    <Path Data="{x:Static ctrl:VectorIcons.Sparkle}" Classes="glyph"
+                                          Stroke="{DynamicResource AccentText}" Width="18" Height="18" Stretch="Uniform"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Тема оформления" FontSize="17" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="soft" Command="{Binding ToggleThemeCommand}"
+                                    Padding="12,8" VerticalAlignment="Center"
+                                    AutomationProperties.Name="Переключить тему"
+                                    ToolTip.Tip="Переключить светлую и тёмную тему">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Path Data="{Binding ThemeToggleIcon}" Classes="glyph"
+                                          Stroke="{Binding $parent[Button].Foreground}"
+                                          Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ThemeToggleLabel}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <TextBlock Text="Переключите тему кнопкой справа или выберите готовый режим."
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="12.5" TextWrapping="Wrap" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Border Width="36" Height="36" CornerRadius="11"
-                                    Background="{DynamicResource AccentSoft}"
-                                    BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
-                                <Path Data="{x:Static ctrl:VectorIcons.Sparkle}" Classes="glyph"
-                                      Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="Тема оформления" FontSize="17" FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                        <TextBlock Text="Переключение тёмной, светлой или системной темы."
-                                   Foreground="{DynamicResource TextSecondary}" FontSize="12.5" />
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Button Content="Тёмная" Command="{Binding DarkThemeCommand}" />
-                            <Button Content="Светлая" Command="{Binding LightThemeCommand}" />
-                            <Button Content="Системная" Command="{Binding SystemThemeCommand}" />
+                            <Button Content="Тёмная" Command="{Binding DarkThemeCommand}"
+                                    Classes.accent="{Binding IsDarkTheme}" Classes.ghost="{Binding !IsDarkTheme}" />
+                            <Button Content="Светлая" Command="{Binding LightThemeCommand}"
+                                    Classes.accent="{Binding IsLightTheme}" Classes.ghost="{Binding !IsLightTheme}" />
+                            <Button Content="Системная" Command="{Binding SystemThemeCommand}"
+                                    Classes.accent="{Binding IsSystemTheme}" Classes.ghost="{Binding !IsSystemTheme}" />
                         </StackPanel>
                         <Border Classes="chip" HorizontalAlignment="Left">
-                            <TextBlock Text="{Binding ThemeMode, StringFormat={}Текущая: {0}}"
+                            <TextBlock Text="{Binding ThemeModeLabel, StringFormat={}Текущая: {0}}"
                                        FontSize="11.5" Foreground="{DynamicResource TextSecondary}" />
                         </Border>
                     </StackPanel>
                 </Border>
 
                 <!-- ===== Размер текста ===== -->
-                <Border Classes="card" Margin="7,0,0,0" VerticalAlignment="Top">
+                <Border Grid.Column="1" Classes="card" Margin="7,0,0,0" VerticalAlignment="Top">
                     <StackPanel Spacing="12">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -53,14 +69,14 @@
                                         Background="{DynamicResource AccentSoft}"
                                         BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
                                     <Path Data="{x:Static ctrl:VectorIcons.BookOpen}" Classes="glyph"
-                                          Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                          Stroke="{DynamicResource AccentText}" Width="18" Height="18" Stretch="Uniform"
                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <TextBlock Text="Размер текста" FontSize="17" FontWeight="SemiBold"
                                            VerticalAlignment="Center" />
                             </StackPanel>
                             <Border Grid.Column="1" Classes="pill">
-                                <TextBlock Text="{Binding FontScaleLabel}" Foreground="{DynamicResource Accent}"
+                                <TextBlock Text="{Binding FontScaleLabel}" Foreground="{DynamicResource AccentText}"
                                            FontWeight="SemiBold" FontSize="11.5" />
                             </Border>
                         </Grid>
@@ -86,7 +102,7 @@
                                 Background="{DynamicResource AccentSoft}"
                                 BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
                             <Path Data="{x:Static ctrl:VectorIcons.Settings}" Classes="glyph"
-                                  Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                  Stroke="{DynamicResource AccentText}" Width="18" Height="18" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="Акцентный цвет" FontSize="17" FontWeight="SemiBold"
@@ -120,7 +136,7 @@
                                 Background="{DynamicResource AccentSoft}"
                                 BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
                             <Path Data="{x:Static ctrl:VectorIcons.Learning}" Classes="glyph"
-                                  Stroke="{DynamicResource Accent}" Width="18" Height="18" Stretch="Uniform"
+                                  Stroke="{DynamicResource AccentText}" Width="18" Height="18" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="Интерфейс" FontSize="17" FontWeight="SemiBold"

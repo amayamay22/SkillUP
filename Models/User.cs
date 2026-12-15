@@ -9,5 +9,6 @@ public class User
     public string PasswordSalt { get; set; } = string.Empty;
     public UserRole Role { get; set; } = UserRole.Student;
     public int? Grade { get; set; }            // школьный класс (1..11)
+    public string AvatarKey { get; set; } = string.Empty; // ключ пресета аватара ("" = инициалы)
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

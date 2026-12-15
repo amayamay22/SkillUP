@@ -23,7 +23,7 @@
                 <!-- Логотип -->
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="4,2,4,22">
                     <Border Width="42" Height="42" CornerRadius="13" Background="{DynamicResource AccentGradient}"
-                            BoxShadow="0 6 18 0 #596366F1">
+                            BoxShadow="{DynamicResource AccentButtonShadow}">
                         <TextBlock Text="S" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -52,10 +52,16 @@
                         PointerReleased="GoProfile" ToolTip.Tip="Открыть профиль">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <Border Width="38" Height="38" CornerRadius="19"
-                                Background="{DynamicResource AccentGradient}">
-                            <TextBlock Text="{Binding CurrentUserInitials}" FontSize="13" FontWeight="Bold"
-                                       Foreground="#FFFFFF"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                Background="{Binding CurrentUserAvatarBrush}">
+                            <Grid>
+                                <TextBlock Text="{Binding CurrentUserInitials}" FontSize="13" FontWeight="Bold"
+                                           Foreground="#FFFFFF" IsVisible="{Binding CurrentUserIsInitialsAvatar}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Path Data="{Binding CurrentUserAvatarIcon}" Classes="glyph"
+                                      Stroke="#FFFFFF" StrokeThickness="1.8" Width="19" Height="19" Stretch="Uniform"
+                                      IsVisible="{Binding CurrentUserHasAvatarIcon}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
                         </Border>
                         <StackPanel Grid.Column="1" Margin="11,0,6,0" VerticalAlignment="Center" Spacing="1">
                             <TextBlock Text="{Binding CurrentUserName}" FontSize="12.5" FontWeight="SemiBold"
@@ -119,10 +125,16 @@
                                            Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" />
                             </StackPanel>
                             <Border Width="34" Height="34" CornerRadius="17"
-                                    Background="{DynamicResource AccentGradient}">
-                                <TextBlock Text="{Binding CurrentUserInitials}" FontSize="12" FontWeight="Bold"
-                                           Foreground="#FFFFFF"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    Background="{Binding CurrentUserAvatarBrush}">
+                                <Grid>
+                                    <TextBlock Text="{Binding CurrentUserInitials}" FontSize="12" FontWeight="Bold"
+                                               Foreground="#FFFFFF" IsVisible="{Binding CurrentUserIsInitialsAvatar}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Path Data="{Binding CurrentUserAvatarIcon}" Classes="glyph"
+                                          Stroke="#FFFFFF" StrokeThickness="1.8" Width="17" Height="17" Stretch="Uniform"
+                                          IsVisible="{Binding CurrentUserHasAvatarIcon}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
                             </Border>
                         </StackPanel>
                     </Border>

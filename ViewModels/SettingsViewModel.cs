@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SkillUp.Controls;
 using SkillUp.Services;
 
 namespace SkillUp.ViewModels;
@@ -25,6 +26,20 @@ public partial class SettingsViewModel : ViewModelBase
     private bool _syncingAccent;
 
     public string[] ThemeModes { get; } = { "Dark", "Light", "System" };
+
+    public bool IsDarkTheme => ThemeMode == "Dark";
+    public bool IsLightTheme => ThemeMode == "Light";
+    public bool IsSystemTheme => ThemeMode == "System";
+    public string ThemeModeLabel => ThemeMode switch
+    {
+        "Dark" => "Тёмная",
+        "Light" => "Светлая",
+        _ => "Системная",
+    };
+
+    /// <summary>Куда переключит кнопка темы (подпись и иконка).</summary>
+    public string ThemeToggleLabel => _settings.IsEffectiveDark ? "Светлая тема" : "Тёмная тема";
+    public Geometry ThemeToggleIcon => _settings.IsEffectiveDark ? VectorIcons.Sun : VectorIcons.Moon;
 
     /// <summary>Пресеты размера текста.</summary>
     public double[] FontPresets { get; } = { 0.9, 1.0, 1.15, 1.3 };
@@ -60,7 +75,20 @@ public partial class SettingsViewModel : ViewModelBase
         ReduceMotion = s.ReduceMotion;
         AccentColor = s.AccentColor;
         SyncAccentValueFromString(s.AccentColor);
+        RaiseThemeStateChanged();
     }
+
+    private void RaiseThemeStateChanged()
+    {
+        OnPropertyChanged(nameof(IsDarkTheme));
+        OnPropertyChanged(nameof(IsLightTheme));
+        OnPropertyChanged(nameof(IsSystemTheme));
+        OnPropertyChanged(nameof(ThemeModeLabel));
+        OnPropertyChanged(nameof(ThemeToggleLabel));
+        OnPropertyChanged(nameof(ThemeToggleIcon));
+    }
+
+    partial void OnThemeModeChanged(string value) => RaiseThemeStateChanged();
 
     private void SyncAccentValueFromString(string? accent)
     {
@@ -75,6 +103,7 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand] private void DarkTheme() => SetTheme("Dark");
     [RelayCommand] private void LightTheme() => SetTheme("Light");
     [RelayCommand] private void SystemTheme() => SetTheme("System");
+    [RelayCommand] private void ToggleTheme() => _settings.ToggleLightDark();
 
     // ---- размер текста ----
     // Принимаем object: XAML передаёт CommandParameter как строку ("0.9"), не double. Парсим культурно-независимо.

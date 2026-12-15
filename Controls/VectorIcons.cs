@@ -288,9 +288,47 @@ public static class VectorIcons
         Poly(false, (18, 6), (15, 9)),
         Poly(false, (9, 15), (6, 18)));
 
+    /// <summary>Иконка «солнце» — переключение на светлую тему.</summary>
+    public static Geometry Sun => Group(
+        Circle(12, 12, 4.2),
+        Poly(false, (12, 2.5), (12, 5)),
+        Poly(false, (12, 19), (12, 21.5)),
+        Poly(false, (2.5, 12), (5, 12)),
+        Poly(false, (19, 12), (21.5, 12)),
+        Poly(false, (5.2, 5.2), (7, 7)),
+        Poly(false, (17, 17), (18.8, 18.8)),
+        Poly(false, (18.8, 5.2), (17, 7)),
+        Poly(false, (7, 17), (5.2, 18.8)));
+
+    /// <summary>Иконка «луна» — переключение на тёмную тему.</summary>
+    public static Geometry Moon => Poly(false,
+        (20.5, 14.2), (18.2, 16.5), (15.2, 17.3), (12.2, 16.6), (9.6, 14.6),
+        (8, 11.7), (7.8, 8.7), (9.2, 5.8), (11.5, 3.8), (10, 3.2), (6.5, 4),
+        (4, 6.8), (3, 10.5), (3.8, 14.2), (6.2, 17.3), (9.8, 19.2), (13.7, 19.3),
+        (17.2, 18), (20.5, 14.2));
+
     public static Geometry Bolt => Poly(true, (13, 2), (4.5, 13.5), (11, 13.5), (10, 22), (19.5, 10.5), (13, 10.5));
 
     public static Geometry Clock => Group(Circle(12, 12, 9), Poly(false, (12, 7), (12, 12), (16, 14)));
+
+    public static Geometry Camera => Group(
+        RoundRect(3, 6.5, 18, 13.5, 3),
+        Poly(false, (8, 6.5), (9.5, 4), (14.5, 4), (16, 6.5)),
+        Circle(12, 13.2, 3.6));
+
+    public static Geometry Shield => Group(
+        Poly(true, (12, 2.8), (20, 6.3), (20, 12.3), (17.8, 17), (12, 21.2),
+            (6.2, 17), (4, 12.3), (4, 6.3)),
+        Poly(false, (8.6, 12), (11, 14.4), (15.6, 9.4)));
+
+    public static Geometry Lock => Group(
+        RoundRect(4.5, 10.5, 15, 10, 2.6),
+        Arc(12, 10.5, 4.5, 180, 180),
+        Circle(12, 15.5, 1.4));
+
+    public static Geometry Eye => Group(
+        new EllipseGeometry(new Rect(2, 6.5, 20, 11)),
+        Circle(12, 12, 3));
 
     public static Geometry Book => StatCourses;
 

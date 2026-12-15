@@ -56,9 +56,9 @@
                                         <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}"
                                                    TextWrapping="Wrap" MaxLines="2" />
                                         <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,3,0,0">
-                                            <TextBlock Text="Смотреть курсы" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="12.5" />
+                                            <TextBlock Text="Смотреть курсы" Foreground="{DynamicResource AccentText}" FontWeight="SemiBold" FontSize="12.5" />
                                             <Path Data="{x:Static ctrl:VectorIcons.ArrowRight}" Classes="glyph"
-                                                  Stroke="{DynamicResource Accent}" Width="15" Height="15" Stretch="Uniform"
+                                                  Stroke="{DynamicResource AccentText}" Width="15" Height="15" Stretch="Uniform"
                                                   VerticalAlignment="Center" />
                                         </StackPanel>
                                     </StackPanel>

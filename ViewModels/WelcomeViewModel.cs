@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SkillUp.Controls;
 using SkillUp.Models;
 using SkillUp.Services;
 
@@ -33,6 +34,10 @@ public partial class WelcomeViewModel : ViewModelBase
 
     public int[] Grades { get; } = Enumerable.Range(1, 11).ToArray();
 
+    /// <summary>Подпись и иконка кнопки переключения темы на экране входа/регистрации.</summary>
+    public string ThemeToggleLabel => _settings.IsEffectiveDark ? "Светлая тема" : "Тёмная тема";
+    public Geometry ThemeToggleIcon => _settings.IsEffectiveDark ? VectorIcons.Sun : VectorIcons.Moon;
+
     /// <summary>Запросить переход к основному окну (с анимацией выхода).</summary>
     public event Action? EnterMainRequested;
 
@@ -41,12 +46,20 @@ public partial class WelcomeViewModel : ViewModelBase
     public WelcomeViewModel()
     {
         _accentColorValue = ParseColor(_settings.Settings.AccentColor, Color.Parse("#6366F1"));
+        _settings.Changed += OnSettingsChanged;
+    }
+
+    private void OnSettingsChanged()
+    {
+        OnPropertyChanged(nameof(ThemeToggleLabel));
+        OnPropertyChanged(nameof(ThemeToggleIcon));
     }
 
     // ---- Переключение вход/регистрация ----
     [RelayCommand] private void ShowLogin() => IsRegisterMode = false;
     [RelayCommand] private void ShowRegister() => IsRegisterMode = true;
     [RelayCommand] private void ToggleMode() => IsRegisterMode = !IsRegisterMode;
+    [RelayCommand] private void ToggleTheme() => _settings.ToggleLightDark();
 
     // ---- Вход ----
     [RelayCommand]

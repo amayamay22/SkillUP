@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkillUp.Controls;
@@ -35,6 +36,8 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isAuthenticated;
 
+    private bool _wasAuthenticated;
+
     public string LoginButtonText => IsAuthenticated ? "Выйти" : "Войти";
 
     // ---- Данные пользователя для шапки и боковой панели ----
@@ -56,6 +59,13 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    // ---- Аватар текущего пользователя (для боковой панели и шапки) ----
+    private AvatarPreset CurrentAvatar => AvatarCatalog.For(AuthService.Instance.CurrentUser?.AvatarKey);
+    public IBrush CurrentUserAvatarBrush => CurrentAvatar.Brush;
+    public Geometry? CurrentUserAvatarIcon => CurrentAvatar.Icon;
+    public bool CurrentUserHasAvatarIcon => CurrentAvatar.HasIcon;
+    public bool CurrentUserIsInitialsAvatar => !CurrentAvatar.HasIcon;
+
     private static string BuildInitials(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return "?";
@@ -71,6 +81,10 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(CurrentUserInitials));
         OnPropertyChanged(nameof(CurrentUserRoleLabel));
         OnPropertyChanged(nameof(CurrentUserSubtitle));
+        OnPropertyChanged(nameof(CurrentUserAvatarBrush));
+        OnPropertyChanged(nameof(CurrentUserAvatarIcon));
+        OnPropertyChanged(nameof(CurrentUserHasAvatarIcon));
+        OnPropertyChanged(nameof(CurrentUserIsInitialsAvatar));
     }
 
     /// <summary>Размер текста окна (базовый 14 * FontScale).</summary>
@@ -109,6 +123,7 @@ public partial class MainViewModel : ViewModelBase
         _pageTitle = NavItems[0].Title;
 
         IsAuthenticated = AuthService.Instance.IsAuthenticated;
+        _wasAuthenticated = IsAuthenticated;
         AuthService.Instance.Changed += OnAuthChanged;
 
         // Единая навигация из любого места (например, «Открыть курс» из каталога).
@@ -145,12 +160,15 @@ public partial class MainViewModel : ViewModelBase
 
     private void OnAuthChanged()
     {
+        var wasAuthenticated = _wasAuthenticated;
         IsAuthenticated = AuthService.Instance.IsAuthenticated;
+        _wasAuthenticated = IsAuthenticated;
         RaiseUserInfo();
 
-        if (IsAuthenticated)
+        // На главную переходим только при входе. Обновление профиля/аватара/пароля
+        // не должно выбрасывать пользователя с текущей страницы.
+        if (!wasAuthenticated && IsAuthenticated)
         {
-            // Успешный вход/регистрация → на главную.
             SelectedNav = NavItems[0];
             CurrentPage = NavItems[0].Page;
             PageTitle = NavItems[0].Title;
