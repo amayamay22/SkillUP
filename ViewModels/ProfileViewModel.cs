@@ -31,6 +31,12 @@ public partial class ProfileViewModel : ViewModelBase
     [ObservableProperty] private string _createdAtLabel = string.Empty;
     [ObservableProperty] private string _userIdLabel = string.Empty;
 
+    /// <summary>Где сейчас хранится аккаунт: центральный сервер или локальная база.</summary>
+    public string AccountModeLabel => AuthService.Instance.SessionModeLabel;
+    public IBrush AccountModeBrush => AuthService.Instance.IsRemoteSession
+        ? new SolidColorBrush(Color.Parse("#22C55E"))
+        : new SolidColorBrush(Color.Parse("#F59E0B"));
+
     // ---- Редактирование ----
     [ObservableProperty] private string _editName = string.Empty;
     [ObservableProperty] private string _editGradeText = string.Empty;
@@ -532,6 +538,8 @@ public partial class ProfileViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(CanSave));
         OnPropertyChanged(nameof(Initials));
+        OnPropertyChanged(nameof(AccountModeLabel));
+        OnPropertyChanged(nameof(AccountModeBrush));
     }
 
     private void RaiseStatsDerived()

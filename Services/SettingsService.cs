@@ -50,6 +50,7 @@ public sealed class SettingsService
         Directory.CreateDirectory(folder);
         _path = Path.Combine(folder, "settings.json");
         Load();
+        ApplyEnvironmentOverrides();
     }
 
     public void Load()
@@ -212,6 +213,37 @@ public sealed class SettingsService
         {
             Settings.AccentColor = string.Empty;
         }
+
+        // Адрес центрального сервера. Должен быть абсолютным http/https URL.
+        if (string.IsNullOrWhiteSpace(Settings.ApiUrl))
+            Settings.ApiUrl = "http://localhost:5080";
+        Settings.ApiUrl = Settings.ApiUrl.Trim().TrimEnd('/');
+        if (!Uri.TryCreate(Settings.ApiUrl, UriKind.Absolute, out var apiUri)
+            || (apiUri.Scheme != Uri.UriSchemeHttp && apiUri.Scheme != Uri.UriSchemeHttps))
+        {
+            Settings.ApiUrl = "http://localhost:5080";
+        }
+
+        // Ключ для синхронизации локальных пользователей (должен совпадать с серверным AdminKey).
+        if (string.IsNullOrWhiteSpace(Settings.SyncKey))
+            Settings.SyncKey = "skillup-admin-2026";
+    }
+
+    /// <summary>
+    /// Переменные окружения удобны для запуска на другом компьютере без правки settings.json:
+    /// SKILLUP_API_URL=http://192.168.0.110:5080
+    /// SKILLUP_LOCAL_ONLY=1 — полностью отключить сервер.
+    /// </summary>
+    private void ApplyEnvironmentOverrides()
+    {
+        var envUrl = Environment.GetEnvironmentVariable("SKILLUP_API_URL");
+        if (!string.IsNullOrWhiteSpace(envUrl))
+            Settings.ApiUrl = envUrl.Trim().TrimEnd('/');
+
+        if (Environment.GetEnvironmentVariable("SKILLUP_LOCAL_ONLY") == "1")
+            Settings.UseServer = false;
+
+        Sanitize();
     }
 }
 
@@ -237,4 +269,16 @@ public sealed class AppSettings
     /// <summary>Пользовательский акцентный цвет (hex, напр. #6366F1). Пусто = из темы.</summary>
     [JsonPropertyName("accentColor")]
     public string AccentColor { get; set; } = string.Empty;
+
+    /// <summary>Адрес центрального API (например, http://192.168.0.110:5080).</summary>
+    [JsonPropertyName("apiUrl")]
+    public string ApiUrl { get; set; } = "http://localhost:5080";
+
+    /// <summary>Использовать центральный сервер. false = только локальная SQLite.</summary>
+    [JsonPropertyName("useServer")]
+    public bool UseServer { get; set; } = true;
+
+    /// <summary>Ключ администратора для импорта локальных пользователей на сервер.</summary>
+    [JsonPropertyName("syncKey")]
+    public string SyncKey { get; set; } = "skillup-admin-2026";
 }

@@ -128,6 +128,75 @@
                 </StackPanel>
             </Border>
 
+            <!-- ===== Центральный сервер / синхронизация ===== -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Border Width="36" Height="36" CornerRadius="11"
+                                    Background="{DynamicResource AccentSoft}"
+                                    BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                                <Path Data="{x:Static ctrl:VectorIcons.Server}" Classes="glyph"
+                                      Stroke="{DynamicResource AccentText}" Width="18" Height="18" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="Общая база пользователей" FontSize="17" FontWeight="SemiBold" />
+                                <TextBlock Text="Сервер SkillUp.Server" FontSize="11.5"
+                                           Foreground="{DynamicResource TextMuted}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Border Grid.Column="1" Classes="chip" VerticalAlignment="Center" MaxWidth="330">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Ellipse Width="8" Height="8" Fill="{Binding ServerStatusBrush}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ServerStatusText}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Text="Запустите SkillUp.Server на одном компьютере — остальные найдут его в локальной сети автоматически. Аккаунты, аватары и изменения профиля будут общими."
+                               Foreground="{DynamicResource TextSecondary}" FontSize="12.5" TextWrapping="Wrap" />
+
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                        <TextBox Text="{Binding ApiUrl, Mode=TwoWay}" PlaceholderText="http://192.168.0.110:5080" />
+                        <Button Grid.Column="1" Content="Найти" ToolTip.Tip="Найти сервер в локальной сети"
+                                Command="{Binding DiscoverServerCommand}" />
+                        <Button Grid.Column="2" Content="Проверить" Command="{Binding CheckServerCommand}" />
+                        <Button Grid.Column="3" Classes="accent" Content="Сохранить"
+                                Command="{Binding SaveServerCommand}" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <CheckBox Content="Использовать центральный сервер"
+                                  IsChecked="{Binding UseServer, Mode=TwoWay}" />
+                        <Border Classes="chip" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ServerModeLabel}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondary}" />
+                        </Border>
+                    </StackPanel>
+
+                    <Border Height="1" Background="{DynamicResource Divider}" Margin="0,2" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Text="{Binding SyncKey, Mode=TwoWay}" PasswordChar="●"
+                                 PlaceholderText="Ключ администратора для синхронизации" />
+                        <Button Grid.Column="1" Content="Синхронизировать пользователей"
+                                Command="{Binding SyncUsersCommand}"
+                                IsEnabled="{Binding !IsSyncing}" />
+                    </Grid>
+
+                    <TextBlock Text="{Binding SyncMessage}" IsVisible="{Binding HasSyncMessage}"
+                               Foreground="{DynamicResource TextSecondary}" FontSize="12.5"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Text="На других компьютерах адрес можно не вводить: нажмите «Найти» или просто войдите в аккаунт — клиент сам найдёт сервер. Для доступа через интернет разместите сервер на VPS и включите HTTPS."
+                               Foreground="{DynamicResource TextMuted}" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
             <!-- ===== Другие функции ===== -->
             <Border Classes="card">
                 <StackPanel Spacing="12">

@@ -316,6 +316,15 @@ public static class VectorIcons
         Poly(false, (8, 6.5), (9.5, 4), (14.5, 4), (16, 6.5)),
         Circle(12, 13.2, 3.6));
 
+    /// <summary>Сервер/облачная синхронизация.</summary>
+    public static Geometry Server => Group(
+        RoundRect(3, 4, 18, 6.2, 2),
+        RoundRect(3, 13.8, 18, 6.2, 2),
+        Circle(7, 7.1, 0.9),
+        Circle(7, 16.9, 0.9),
+        Poly(false, (11, 7.1), (17, 7.1)),
+        Poly(false, (11, 16.9), (17, 16.9)));
+
     public static Geometry Shield => Group(
         Poly(true, (12, 2.8), (20, 6.3), (20, 12.3), (17.8, 17), (12, 21.2),
             (6.2, 17), (4, 12.3), (4, 6.3)),

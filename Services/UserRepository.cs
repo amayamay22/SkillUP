@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Data.Sqlite;
 using SkillUp.Models;
 
@@ -39,6 +40,93 @@ public sealed class UserRepository
         cmd.Parameters.AddWithValue("$id", id);
         using var reader = cmd.ExecuteReader();
         return reader.Read() ? Map(reader) : null;
+    }
+
+    /// <summary>Все локальные пользователи (для синхронизации на центральный сервер).</summary>
+    public List<User> GetAll()
+    {
+        using var conn = _db.OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT * FROM Users ORDER BY Id";
+        using var reader = cmd.ExecuteReader();
+
+        var users = new List<User>();
+        while (reader.Read())
+            users.Add(Map(reader));
+        return users;
+    }
+
+    /// <summary>
+    /// Сохранить пользователя, полученного с центрального сервера, в локальный кэш.
+    /// Если пароль известен (вход/регистрация), локальный хеш пересчитывается —
+    /// это позволяет войти в аккаунт даже при временной недоступности сервера.
+    /// </summary>
+    public User UpsertFromRemote(ApiUser remote, string? password)
+    {
+        var email = NormalizeEmail(remote.Email);
+        var existing = FindByEmail(email);
+
+        string? newHash = null;
+        string? newSalt = null;
+        if (!string.IsNullOrEmpty(password))
+            (newHash, newSalt) = PasswordHasher.Hash(password);
+
+        if (existing is not null)
+        {
+            using var conn = _db.OpenConnection();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = """
+                UPDATE Users
+                   SET Name = $name, Role = $role, Grade = $grade, AvatarKey = $avatar
+                 WHERE Id = $id
+                """;
+            cmd.Parameters.AddWithValue("$name", remote.Name);
+            cmd.Parameters.AddWithValue("$role", remote.Role);
+            cmd.Parameters.AddWithValue("$grade", (object?)remote.Grade ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$avatar", remote.AvatarKey ?? string.Empty);
+            cmd.Parameters.AddWithValue("$id", existing.Id);
+            cmd.ExecuteNonQuery();
+
+            if (newHash is not null && newSalt is not null)
+            {
+                using var pass = conn.CreateCommand();
+                pass.CommandText = "UPDATE Users SET PasswordHash = $hash, PasswordSalt = $salt WHERE Id = $id";
+                pass.Parameters.AddWithValue("$hash", newHash);
+                pass.Parameters.AddWithValue("$salt", newSalt);
+                pass.Parameters.AddWithValue("$id", existing.Id);
+                pass.ExecuteNonQuery();
+            }
+
+            return GetById(existing.Id)!;
+        }
+
+        // Если пароль неизвестен, создаём случайный локальный хеш:
+        // такой аккаунт нельзя открыть офлайн, но онлайн-вход продолжит работать.
+        var (hash, salt) = newHash is not null && newSalt is not null
+            ? (newHash, newSalt)
+            : PasswordHasher.Hash(Guid.NewGuid().ToString("N"));
+
+        using var insertConn = _db.OpenConnection();
+        long id;
+        using (var cmd = insertConn.CreateCommand())
+        {
+            cmd.CommandText = """
+                INSERT INTO Users (Name, Email, PasswordHash, PasswordSalt, Role, Grade, AvatarKey, CreatedAt)
+                VALUES ($name, $email, $hash, $salt, $role, $grade, $avatar, $created);
+                SELECT last_insert_rowid();
+                """;
+            cmd.Parameters.AddWithValue("$name", remote.Name);
+            cmd.Parameters.AddWithValue("$email", email);
+            cmd.Parameters.AddWithValue("$hash", hash);
+            cmd.Parameters.AddWithValue("$salt", salt);
+            cmd.Parameters.AddWithValue("$role", remote.Role);
+            cmd.Parameters.AddWithValue("$grade", (object?)remote.Grade ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$avatar", remote.AvatarKey ?? string.Empty);
+            cmd.Parameters.AddWithValue("$created", remote.CreatedAtValue.ToString("O", CultureInfo.InvariantCulture));
+            id = (long)cmd.ExecuteScalar()!;
+        }
+
+        return GetById((int)id)!;
     }
 
     public User Create(string name, string email, string passwordHash, string passwordSalt, UserRole role, int? grade)
@@ -131,8 +219,16 @@ public sealed class UserRepository
         Role = (UserRole)r.GetInt32(r.GetOrdinal("Role")),
         Grade = r.IsDBNull(r.GetOrdinal("Grade")) ? null : r.GetInt32(r.GetOrdinal("Grade")),
         AvatarKey = ReadAvatarKey(r),
-        CreatedAt = DateTime.Parse(r.GetString(r.GetOrdinal("CreatedAt"))),
+        CreatedAt = ParseDate(r.GetString(r.GetOrdinal("CreatedAt"))),
     };
+
+    private static DateTime ParseDate(string value)
+    {
+        var parsed = DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        return parsed.Kind == DateTimeKind.Unspecified
+            ? DateTime.SpecifyKind(parsed, DateTimeKind.Utc)
+            : parsed.ToUniversalTime();
+    }
 
     private static string ReadAvatarKey(SqliteDataReader r)
     {

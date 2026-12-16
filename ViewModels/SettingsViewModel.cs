@@ -23,6 +23,16 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string _accentColor;
     [ObservableProperty] private Color _accentColorValue;
 
+    // ---- Центральный сервер / синхронизация ----
+    [ObservableProperty] private string _apiUrl;
+    [ObservableProperty] private bool _useServer;
+    [ObservableProperty] private string _syncKey;
+    [ObservableProperty] private bool _isServerOnline;
+    [ObservableProperty] private int _serverUserCount;
+    [ObservableProperty] private string _serverStatusText = "Проверка не выполнялась";
+    [ObservableProperty] private string _syncMessage = string.Empty;
+    [ObservableProperty] private bool _isSyncing;
+
     private bool _syncingAccent;
 
     public string[] ThemeModes { get; } = { "Dark", "Light", "System" };
@@ -46,6 +56,14 @@ public partial class SettingsViewModel : ViewModelBase
 
     public string FontScaleLabel => $"{FontScale * 100:0}%";
 
+    // ---- Состояние сервера ----
+    public IBrush ServerStatusBrush => IsServerOnline
+        ? new SolidColorBrush(Color.Parse("#22C55E"))
+        : new SolidColorBrush(Color.Parse("#F59E0B"));
+
+    public string ServerModeLabel => UseServer ? "Сервер включён" : "Только этот компьютер";
+    public bool HasSyncMessage => !string.IsNullOrWhiteSpace(SyncMessage);
+
     public SettingsViewModel()
     {
         _themeMode = _settings.Settings.ThemeMode;
@@ -54,6 +72,9 @@ public partial class SettingsViewModel : ViewModelBase
         _reduceMotion = _settings.Settings.ReduceMotion;
         _accentColor = _settings.Settings.AccentColor;
         _accentColorValue = ParseColor(_accentColor, Color.Parse("#6366F1"));
+        _apiUrl = _settings.Settings.ApiUrl;
+        _useServer = _settings.Settings.UseServer;
+        _syncKey = _settings.Settings.SyncKey;
         _settings.Changed += OnSettingsChanged;
     }
 
@@ -74,8 +95,12 @@ public partial class SettingsViewModel : ViewModelBase
         ShowSidebar = s.ShowSidebar;
         ReduceMotion = s.ReduceMotion;
         AccentColor = s.AccentColor;
+        ApiUrl = s.ApiUrl;
+        UseServer = s.UseServer;
+        SyncKey = s.SyncKey;
         SyncAccentValueFromString(s.AccentColor);
         RaiseThemeStateChanged();
+        OnPropertyChanged(nameof(ServerModeLabel));
     }
 
     private void RaiseThemeStateChanged()
@@ -147,7 +172,132 @@ public partial class SettingsViewModel : ViewModelBase
         s.ShowSidebar = true;
         s.ReduceMotion = false;
         s.AccentColor = string.Empty;
+        s.ApiUrl = "http://localhost:5080";
+        s.UseServer = true;
+        s.SyncKey = "skillup-admin-2026";
     });
 
+    // ==================================================================
+    // Центральный сервер
+    // ==================================================================
+    [RelayCommand]
+    private void SaveServer()
+    {
+        PersistServerSettings();
+        RefreshServerStatus();
+        SyncMessage = UseServer
+            ? "Настройки сервера сохранены."
+            : "Сервер отключён — данные хранятся только на этом компьютере.";
+    }
+
+    [RelayCommand]
+    private void CheckServer()
+    {
+        PersistServerSettings();
+        RefreshServerStatus();
+    }
+
+    /// <summary>Найти сервер в локальной сети и подставить его адрес.</summary>
+    [RelayCommand]
+    private void DiscoverServer()
+    {
+        PersistServerSettings();
+        SyncMessage = "Ищу сервер в локальной сети...";
+
+        var found = ApiClient.Instance.TryDiscoverServer(force: true);
+        if (found is null)
+        {
+            SyncMessage = "Сервер не найден. Проверьте, что SkillUp.Server запущен и компьютеры в одной сети.";
+            RefreshServerStatus();
+            return;
+        }
+
+        ApiUrl = found.Url;
+        UseServer = true;
+        PersistServerSettings();
+        RefreshServerStatus();
+        SyncMessage = $"Сервер найден: {found.Url} · пользователей: {found.Users}.";
+    }
+
+    [RelayCommand]
+    private void ToggleUseServer()
+    {
+        _settings.Update(s => s.UseServer = !s.UseServer);
+        SyncMessage = UseServer
+            ? "Сервер включён. Проверьте адрес и нажмите «Проверить»."
+            : "Сервер отключён — приложение работает с локальной базой.";
+        if (UseServer) RefreshServerStatus();
+    }
+
+    [RelayCommand]
+    private void SyncUsers()
+    {
+        if (IsSyncing) return;
+
+        IsSyncing = true;
+        SyncMessage = "Синхронизация пользователей...";
+        try
+        {
+            var result = AuthService.Instance.SyncLocalUsersToServer(SyncKey);
+            SyncMessage = result.Ok
+                ? $"Готово: добавлено {result.Imported}, уже было на сервере {result.Skipped} (всего {result.Total})."
+                : (result.Error ?? "Не удалось синхронизировать пользователей.");
+            if (result.Ok) RefreshServerStatus();
+        }
+        catch (Exception ex)
+        {
+            SyncMessage = $"Ошибка синхронизации: {ex.Message}";
+        }
+        finally
+        {
+            IsSyncing = false;
+        }
+    }
+
+    /// <summary>Проверить доступность сервера. Вызывается при открытии страницы настроек.</summary>
+    public void RefreshServerStatus()
+    {
+        if (!UseServer)
+        {
+            IsServerOnline = false;
+            ServerUserCount = 0;
+            ServerStatusText = "Сервер отключён";
+            OnPropertyChanged(nameof(ServerStatusBrush));
+            return;
+        }
+
+        var health = ApiClient.Instance.Health();
+        if (health.Ok && health.Data is not null)
+        {
+            IsServerOnline = true;
+            ServerUserCount = health.Data.Users;
+            ServerStatusText = $"Онлайн · пользователей: {health.Data.Users}";
+        }
+        else
+        {
+            IsServerOnline = false;
+            ServerUserCount = 0;
+            ServerStatusText = health.Error ?? "Сервер недоступен";
+        }
+
+        OnPropertyChanged(nameof(ServerStatusBrush));
+    }
+
+    private void PersistServerSettings()
+    {
+        _settings.Update(s =>
+        {
+            s.ApiUrl = ApiUrl?.Trim() ?? string.Empty;
+            s.UseServer = UseServer;
+            s.SyncKey = SyncKey?.Trim() ?? string.Empty;
+        });
+    }
+
     partial void OnFontScaleChanged(double value) => OnPropertyChanged(nameof(FontScaleLabel));
+
+    partial void OnIsServerOnlineChanged(bool value) => OnPropertyChanged(nameof(ServerStatusBrush));
+
+    partial void OnUseServerChanged(bool value) => OnPropertyChanged(nameof(ServerModeLabel));
+
+    partial void OnSyncMessageChanged(string value) => OnPropertyChanged(nameof(HasSyncMessage));
 }

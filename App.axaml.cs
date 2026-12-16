@@ -23,6 +23,20 @@ public partial class App : Application
         // Настройки: применить тему/акцент из settings.json.
         SettingsService.Instance.Apply();
 
+        // Автоподключение к общей базе: если адрес из настроек недоступен,
+        // клиент ищет SkillUp.Server в локальной сети и запоминает найденный адрес.
+        if (SettingsService.Instance.Settings.UseServer)
+        {
+            try
+            {
+                _ = ApiClient.Instance.Health();
+            }
+            catch
+            {
+                // отсутствие сервера не должно мешать запуску приложения
+            }
+        }
+
         // QA-режим: автоматический демо-вход для скриншотов (включается переменной окружения).
         if (Environment.GetEnvironmentVariable("SKILLUP_DEMO") == "1"
             && !AuthService.Instance.IsAuthenticated)

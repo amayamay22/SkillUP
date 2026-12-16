@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="SkillUp.csproj" />
+  <Project Path="SkillUp.Server/SkillUp.Server.csproj" />
 </Solution>

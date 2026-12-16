@@ -12,6 +12,14 @@
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
+  <!-- Серверный проект лежит рядом, но не должен попадать в сборку Avalonia-клиента. -->
+  <ItemGroup>
+    <Compile Remove="SkillUp.Server\**\*.cs" />
+    <EmbeddedResource Remove="SkillUp.Server\**" />
+    <None Remove="SkillUp.Server\**" />
+    <AvaloniaResource Remove="SkillUp.Server\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.0" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />

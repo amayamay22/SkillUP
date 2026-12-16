@@ -196,6 +196,7 @@ public partial class MainViewModel : ViewModelBase
             case AchievementsViewModel achievements: achievements.Load(); break;
             case ReviewViewModel review: review.Load(); break;
             case TeacherDashboardViewModel teacher: teacher.Load(); break;
+            case SettingsViewModel settings: settings.RefreshServerStatus(); break;
         }
     }
 

@@ -602,6 +602,20 @@
                                 <Border Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Border}"
                                         BorderThickness="1" CornerRadius="12" Padding="12,8">
                                     <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="Хранилище" FontSize="12.5"
+                                                   Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                                    VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{Binding AccountModeBrush}"
+                                                     VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding AccountModeLabel}" FontSize="12.5"
+                                                       FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Border}"
+                                        BorderThickness="1" CornerRadius="12" Padding="12,8">
+                                    <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Text="Роль" FontSize="12.5"
                                                    Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding Role}" FontSize="12.5"
