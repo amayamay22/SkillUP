@@ -19,12 +19,25 @@ public partial class QuestionViewModel : ObservableObject
 {
     public Question Question { get; }
 
+    /// <summary>Событие изменения ответа (для подсчёта «отвечено X из Y»).</summary>
+    public event Action? AnswerChanged;
+
     public string Text => Question.Text;
     public QuestionType Type => Question.Type;
     public int Points => Question.Points;
     public bool IsSingle => Question.Type == QuestionType.SingleChoice;
     public bool IsMultiple => Question.Type == QuestionType.MultipleChoice;
     public bool IsText => Question.Type == QuestionType.Text;
+
+    /// <summary>Номер вопроса на странице (1..N).</summary>
+    [ObservableProperty] private int _number;
+
+    public string TypeLabel => Question.Type switch
+    {
+        QuestionType.SingleChoice => "Один правильный ответ",
+        QuestionType.MultipleChoice => "Несколько правильных ответов",
+        _ => "Текстовый ответ",
+    };
 
     public ObservableCollection<OptionItemViewModel> Options { get; } = new();
 
@@ -38,7 +51,15 @@ public partial class QuestionViewModel : ObservableObject
         {
             var opts = Services.AnswerChecker.ParseOptions(question.OptionsJson);
             for (int i = 0; i < opts.Count; i++)
-                Options.Add(new OptionItemViewModel { Index = i, Text = opts[i] });
+            {
+                var option = new OptionItemViewModel { Index = i, Text = opts[i] };
+                option.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(OptionItemViewModel.IsSelected))
+                        AnswerChanged?.Invoke();
+                };
+                Options.Add(option);
+            }
         }
     }
 
@@ -49,10 +70,16 @@ public partial class QuestionViewModel : ObservableObject
         if (option is null) return;
         foreach (var o in Options) o.IsSelected = false;
         option.IsSelected = true;
+        AnswerChanged?.Invoke();
     }
 
     /// <summary>Множественный выбор: переключить вариант.</summary>
     public void ToggleMultiple(OptionItemViewModel option) => option.IsSelected = !option.IsSelected;
+
+    partial void OnTextAnswerChanged(string value) => AnswerChanged?.Invoke();
+
+    /// <summary>Есть ли непустой ответ.</summary>
+    public bool HasAnswer => !string.IsNullOrWhiteSpace(GetAnswer());
 
     /// <summary>Ответ пользователя в формате для <see cref="Services.AnswerChecker"/>.</summary>
     public string GetAnswer()

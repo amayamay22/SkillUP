@@ -38,7 +38,10 @@ public sealed class CatalogService
         cmd.CommandText = """
             SELECT c.Id, c.SubjectId, c.Title, c.Description, c.Grade, c.Topic, c.TeacherId, c.CreatedAt,
                    s.Name AS SubjectName,
-                   CASE WHEN e.Id IS NULL THEN 0 ELSE 1 END AS IsEnrolled
+                   CASE WHEN e.Id IS NULL THEN 0 ELSE 1 END AS IsEnrolled,
+                   (SELECT COUNT(*) FROM Lessons l WHERE l.CourseId = c.Id) AS LessonsCount,
+                   (SELECT COUNT(*) FROM Tests t WHERE t.CourseId = c.Id) AS TestsCount,
+                   (SELECT COUNT(*) FROM Enrollments e2 WHERE e2.CourseId = c.Id) AS LearnersCount
             FROM Courses c
             JOIN Subjects s ON s.Id = c.SubjectId
             LEFT JOIN Enrollments e ON e.CourseId = c.Id AND e.UserId = $uid
@@ -67,6 +70,9 @@ public sealed class CatalogService
                 },
                 SubjectName = r.GetString(8),
                 IsEnrolled = r.GetInt32(9) == 1,
+                LessonsCount = Convert.ToInt32(r.GetValue(10)),
+                TestsCount = Convert.ToInt32(r.GetValue(11)),
+                LearnersCount = Convert.ToInt32(r.GetValue(12)),
             });
         }
 
@@ -99,7 +105,10 @@ public sealed class CatalogService
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             SELECT c.Id, c.SubjectId, c.Title, c.Description, c.Grade, c.Topic, c.TeacherId, c.CreatedAt, s.Name,
-                   CASE WHEN e.Id IS NULL THEN 0 ELSE 1 END
+                   CASE WHEN e.Id IS NULL THEN 0 ELSE 1 END,
+                   (SELECT COUNT(*) FROM Lessons l WHERE l.CourseId = c.Id),
+                   (SELECT COUNT(*) FROM Tests t WHERE t.CourseId = c.Id),
+                   (SELECT COUNT(*) FROM Enrollments e2 WHERE e2.CourseId = c.Id)
             FROM Courses c JOIN Subjects s ON s.Id = c.SubjectId
             LEFT JOIN Enrollments e ON e.CourseId = c.Id AND e.UserId = $uid
             WHERE c.Id = $id LIMIT 1
@@ -118,6 +127,9 @@ public sealed class CatalogService
             },
             SubjectName = r.GetString(8),
             IsEnrolled = r.GetInt32(9) == 1,
+            LessonsCount = Convert.ToInt32(r.GetValue(10)),
+            TestsCount = Convert.ToInt32(r.GetValue(11)),
+            LearnersCount = Convert.ToInt32(r.GetValue(12)),
         };
     }
 
@@ -175,6 +187,12 @@ public class CourseListItem
     public Course Course { get; set; } = new();
     public string SubjectName { get; set; } = string.Empty;
     public bool IsEnrolled { get; set; }
+    public int LessonsCount { get; set; }
+    public int TestsCount { get; set; }
+    public int LearnersCount { get; set; }
 
     public string GradeLabel => $"{Course.Grade} класс";
+    public string LessonsLabel => $"{LessonsCount} уроков";
+    public string TestsLabel => TestsCount == 0 ? "без тестов" : $"{TestsCount} тестов";
+    public string LearnersLabel => $"{LearnersCount} записано";
 }

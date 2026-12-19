@@ -85,6 +85,58 @@ public sealed class ApiClient
     public ApiResult<ApiHealth> Health()
         => Send<ApiHealth>(HttpMethod.Get, "/api/health", body: null, authorized: false);
 
+    /// <summary>Подробный статус сервера: версия, время работы, размер базы, роли.</summary>
+    public ApiResult<ApiServerStatus> Status()
+        => Send<ApiServerStatus>(HttpMethod.Get, "/api/status", body: null, authorized: false);
+
+    /// <summary>
+    /// Скачать резервную копию базы сервера (нужен ключ администратора).
+    /// Возвращает путь к сохранённому файлу или текст ошибки.
+    /// </summary>
+    public (string? FilePath, string? Error) DownloadBackup(string directory)
+    {
+        if (!IsEnabled)
+            return (null, "Сервер отключён в настройках.");
+
+        var baseUrl = BaseUrl;
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseUri))
+            return (null, "Некорректный адрес сервера.");
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(baseUri, "api/admin/backup"));
+            if (!string.IsNullOrWhiteSpace(AdminKey))
+                request.Headers.TryAddWithoutValidation("X-Admin-Key", AdminKey);
+
+            using var response = _http.Send(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = ParseError(response.Content.ReadAsStringAsync().GetAwaiter().GetResult())
+                            ?? $"Сервер вернул код {(int)response.StatusCode}.";
+                return (null, error);
+            }
+
+            var bytes = response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
+            if (bytes.Length == 0)
+                return (null, "Сервер вернул пустой файл резервной копии.");
+
+            Directory.CreateDirectory(directory);
+            var fileName = response.Content.Headers.ContentDisposition?.FileNameStar
+                           ?? response.Content.Headers.ContentDisposition?.FileName?.Trim('"')
+                           ?? $"skillup-server-{DateTime.Now:yyyyMMdd-HHmmss}.db";
+            foreach (var c in Path.GetInvalidFileNameChars())
+                fileName = fileName.Replace(c, '_');
+
+            var path = Path.Combine(directory, fileName);
+            File.WriteAllBytes(path, bytes);
+            return (path, null);
+        }
+        catch (Exception ex)
+        {
+            return (null, $"Не удалось скачать резервную копию: {ex.Message}");
+        }
+    }
+
     // ------------------------------------------------------------------
     // Аутентификация
     // ------------------------------------------------------------------
@@ -261,6 +313,24 @@ public sealed class ApiHealth
     [JsonPropertyName("service")] public string Service { get; set; } = string.Empty;
     [JsonPropertyName("version")] public string Version { get; set; } = string.Empty;
     [JsonPropertyName("users")] public int Users { get; set; }
+    [JsonPropertyName("serverTime")] public DateTime ServerTime { get; set; }
+}
+
+public sealed class ApiServerStatus
+{
+    [JsonPropertyName("status")] public string Status { get; set; } = string.Empty;
+    [JsonPropertyName("service")] public string Service { get; set; } = string.Empty;
+    [JsonPropertyName("version")] public string Version { get; set; } = string.Empty;
+    [JsonPropertyName("startedAt")] public DateTime StartedAt { get; set; }
+    [JsonPropertyName("uptimeSeconds")] public long UptimeSeconds { get; set; }
+    [JsonPropertyName("uptime")] public string Uptime { get; set; } = string.Empty;
+    [JsonPropertyName("users")] public int Users { get; set; }
+    [JsonPropertyName("students")] public int Students { get; set; }
+    [JsonPropertyName("teachers")] public int Teachers { get; set; }
+    [JsonPropertyName("newUsersLast7Days")] public int NewUsersLast7Days { get; set; }
+    [JsonPropertyName("databaseSizeBytes")] public long DatabaseSizeBytes { get; set; }
+    [JsonPropertyName("discoveryPort")] public int DiscoveryPort { get; set; }
+    [JsonPropertyName("httpPort")] public int HttpPort { get; set; }
     [JsonPropertyName("serverTime")] public DateTime ServerTime { get; set; }
 }
 

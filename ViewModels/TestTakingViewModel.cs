@@ -32,7 +32,11 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private int _remainingSeconds;
     [ObservableProperty] private bool _hasTimeLimit;
     [ObservableProperty] private bool _isTimeUp;
+    private int _totalSeconds;
     private DispatcherTimer? _timer;
+
+    // Прогресс ответов
+    [ObservableProperty] private int _answeredCount;
 
     // Результат после сдачи
     [ObservableProperty] private bool _isFinished;
@@ -49,11 +53,53 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
     /// <summary>Вопросы теста.</summary>
     public ObservableCollection<QuestionViewModel> Questions { get; } = new();
 
+    public bool HasTest => Test is not null;
+    public bool HasQuestions => TotalQuestions > 0;
     public int TotalQuestions => Questions.Count;
     public int TotalPoints => Questions.Sum(q => q.Points);
+    public int UnansweredCount => Math.Max(0, TotalQuestions - AnsweredCount);
+    public double AnswerProgressPercent => TotalQuestions == 0
+        ? 0
+        : Math.Round(100.0 * AnsweredCount / TotalQuestions, 0);
+    public string AnswerProgressLabel => $"Отвечено {AnsweredCount} из {TotalQuestions}";
+    public string UnansweredHint => UnansweredCount == 1
+        ? "Остался 1 вопрос без ответа — он будет засчитан как неверный."
+        : $"Без ответа осталось вопросов: {UnansweredCount}. Они будут засчитаны как неверные.";
+    public bool HasUnanswered => !IsFinished && TotalQuestions > 0 && UnansweredCount > 0;
+
     public bool CanSubmit => IsAuthenticated && !IsBusy && Questions.Count > 0 && !IsFinished;
     public string TimeLimitLabel => !HasTimeLimit ? "Без лимита времени"
-        : $"Осталось: {RemainingSeconds / 60:D2}:{RemainingSeconds % 60:D2}";
+        : $"Осталось: {Math.Max(0, RemainingSeconds) / 60:D2}:{Math.Max(0, RemainingSeconds) % 60:D2}";
+    public double TimePercent => !HasTimeLimit || _totalSeconds <= 0
+        ? 0
+        : Math.Clamp(100.0 * RemainingSeconds / _totalSeconds, 0, 100);
+    public bool IsLowTime => HasTimeLimit && !IsFinished && RemainingSeconds <= 60;
+
+    // ----- Итоги -----
+    public bool IsNormalResult => IsFinished && !IsPracticeMode && LastResult is not null;
+    public bool IsPracticeResult => IsFinished && IsPracticeMode;
+    public bool ResultPassed => LastResult?.Passed == true;
+    public string ResultPercentLabel => LastResult is null ? string.Empty : $"{LastResult.Percent:0}%";
+    public string ResultScoreLabel => LastResult is null
+        ? string.Empty
+        : $"{LastResult.Score} из {LastResult.MaxScore} баллов";
+    public string ResultThresholdLabel => $"Проходной порог: {PassingScore}%";
+    public string ResultGradeLabel
+    {
+        get
+        {
+            if (LastResult is null) return string.Empty;
+            if (IsPracticeMode) return "Тренировка";
+            var p = LastResult.Percent;
+            var grade = p >= 90 ? "Отличный результат" : p >= 75 ? "Хороший результат" : p >= PassingScore ? "Тест пройден" : "Стоит повторить материал";
+            return LastResult.Passed ? $"{grade} · тест сдан" : grade;
+        }
+    }
+    public string PracticeSummary => $"Тренировка: {PracticeCorrect} из {PracticeTotal} верно";
+    public bool PracticeAllCorrect => PracticeTotal > 0 && PracticeCorrect == PracticeTotal;
+    public string PracticeHint => PracticeAllCorrect
+        ? "Отлично! Все ошибки разобраны. Можно пройти тест заново — теперь результат сохранится."
+        : "Разберите ошибки ещё раз и попробуйте пройти тест полностью.";
 
     public TestTakingViewModel()
     {
@@ -66,6 +112,11 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
         IsAuthenticated = AuthService.Instance.IsAuthenticated;
         OnPropertyChanged(nameof(CanSubmit));
         SubmitCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnQuestionAnswerChanged()
+    {
+        AnsweredCount = Questions.Count(q => q.HasAnswer);
     }
 
     /// <summary>Загрузить тест + вопросы. Без падений.</summary>
@@ -82,6 +133,8 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
             IsPracticeMode = false;
             Mistakes.Clear();
             Questions.Clear();
+            AnsweredCount = 0;
+            IsTimeUp = false;
 
             IsAuthenticated = AuthService.Instance.IsAuthenticated;
 
@@ -90,6 +143,7 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
             {
                 Test = null;
                 ErrorMessage = "Тест не найден.";
+                RaiseDerived();
                 return;
             }
 
@@ -100,11 +154,15 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
             CourseTitle = _tests.GetCourseTitle(test.CourseId);
 
             foreach (var q in _tests.GetQuestions(testId))
-                Questions.Add(new QuestionViewModel(q));
+            {
+                var qvm = new QuestionViewModel(q) { Number = Questions.Count + 1 };
+                qvm.AnswerChanged += OnQuestionAnswerChanged;
+                Questions.Add(qvm);
+            }
 
             HasTimeLimit = test.TimeLimitMinutes > 0;
             RemainingSeconds = test.TimeLimitMinutes * 60;
-            IsTimeUp = false;
+            _totalSeconds = RemainingSeconds;
 
             if (HasTimeLimit)
                 StartTimer();
@@ -149,6 +207,7 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
             IsBusy = true;
             StopTimer();
             ErrorMessage = string.Empty;
+            AnsweredCount = Questions.Count(q => q.HasAnswer);
 
             var answers = new Dictionary<int, string>();
             foreach (var q in Questions)
@@ -158,7 +217,9 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
 
             LastResult = result;
             IsFinished = true;
-            StatusMessage = result.Passed ? "Тест пройден!" : "Тест не пройден.";
+            StatusMessage = IsTimeUp
+                ? (result.Passed ? "Время вышло — тест всё равно пройден!" : "Время вышло. Тест не пройден.")
+                : (result.Passed ? "Тест пройден!" : "Тест не пройден.");
 
             // Этап A1 — разбор ошибок (какие неверно + правильный ответ)
             Mistakes.Clear();
@@ -186,14 +247,23 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
         var wrong = Mistakes.Select(m => m.Question).GroupBy(q => q.Id).Select(g => g.First()).ToList();
         if (wrong.Count == 0) return;
 
+        StopTimer();
+        HasTimeLimit = false;
+        IsTimeUp = false;
+
         Questions.Clear();
         foreach (var q in wrong)
-            Questions.Add(new QuestionViewModel(q));
+        {
+            var qvm = new QuestionViewModel(q) { Number = Questions.Count + 1 };
+            qvm.AnswerChanged += OnQuestionAnswerChanged;
+            Questions.Add(qvm);
+        }
 
         Mistakes.Clear();
         IsPracticeMode = true;
         IsFinished = false;
         LastResult = null;
+        AnsweredCount = 0;
         PracticeCorrect = 0;
         PracticeTotal = wrong.Count;
         StatusMessage = "Тренировка: повторите неправильные (результат не сохраняется).";
@@ -210,10 +280,13 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
             if (SkillUp.Services.AnswerChecker.IsCorrect(q.Question, q.GetAnswer()))
                 correct++;
 
+        AnsweredCount = Questions.Count(q => q.HasAnswer);
         PracticeCorrect = correct;
         PracticeTotal = Questions.Count;
         IsFinished = true;
-        StatusMessage = $"Тренировка: {correct} из {PracticeTotal} верно (не сохранено).";
+        StatusMessage = PracticeAllCorrect
+            ? "Все ошибки разобраны!"
+            : $"Тренировка: {correct} из {PracticeTotal} верно (не сохранено).";
         RaiseDerived();
         OnPropertyChanged(nameof(CanSubmit));
         SubmitCommand.NotifyCanExecuteChanged();
@@ -239,6 +312,7 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void OpenResults()
     {
+        StopTimer();
         NavigationService.Instance.Request(new TestResultsViewModel(), "Результаты тестирования");
     }
 
@@ -253,6 +327,12 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
 
     private void OnTimerTick(object? sender, EventArgs e)
     {
+        if (IsFinished || IsPracticeMode)
+        {
+            StopTimer();
+            return;
+        }
+
         if (RemainingSeconds > 0)
         {
             RemainingSeconds--;
@@ -281,19 +361,78 @@ public partial class TestTakingViewModel : ViewModelBase, IDisposable
 
     private void RaiseDerived()
     {
+        OnPropertyChanged(nameof(HasTest));
+        OnPropertyChanged(nameof(HasQuestions));
         OnPropertyChanged(nameof(TotalQuestions));
         OnPropertyChanged(nameof(TotalPoints));
+        OnPropertyChanged(nameof(UnansweredCount));
+        OnPropertyChanged(nameof(AnswerProgressPercent));
+        OnPropertyChanged(nameof(AnswerProgressLabel));
+        OnPropertyChanged(nameof(UnansweredHint));
+        OnPropertyChanged(nameof(HasUnanswered));
         OnPropertyChanged(nameof(CanSubmit));
         OnPropertyChanged(nameof(TimeLimitLabel));
+        OnPropertyChanged(nameof(TimePercent));
+        OnPropertyChanged(nameof(IsLowTime));
         OnPropertyChanged(nameof(HasTimeLimit));
         OnPropertyChanged(nameof(HasMistakes));
         OnPropertyChanged(nameof(MistakeCount));
         OnPropertyChanged(nameof(IsPracticeMode));
+        RaiseResultChanged();
     }
 
-    partial void OnRemainingSecondsChanged(int value) => OnPropertyChanged(nameof(TimeLimitLabel));
-    partial void OnHasTimeLimitChanged(bool value) => OnPropertyChanged(nameof(TimeLimitLabel));
-    partial void OnIsFinishedChanged(bool value) { OnPropertyChanged(nameof(CanSubmit)); SubmitCommand.NotifyCanExecuteChanged(); }
+    private void RaiseResultChanged()
+    {
+        OnPropertyChanged(nameof(IsNormalResult));
+        OnPropertyChanged(nameof(IsPracticeResult));
+        OnPropertyChanged(nameof(ResultPassed));
+        OnPropertyChanged(nameof(ResultPercentLabel));
+        OnPropertyChanged(nameof(ResultScoreLabel));
+        OnPropertyChanged(nameof(ResultThresholdLabel));
+        OnPropertyChanged(nameof(ResultGradeLabel));
+        OnPropertyChanged(nameof(PracticeSummary));
+        OnPropertyChanged(nameof(PracticeAllCorrect));
+        OnPropertyChanged(nameof(PracticeHint));
+    }
+
+    partial void OnTestChanged(Test? value) => OnPropertyChanged(nameof(HasTest));
+    partial void OnRemainingSecondsChanged(int value)
+    {
+        OnPropertyChanged(nameof(TimeLimitLabel));
+        OnPropertyChanged(nameof(TimePercent));
+        OnPropertyChanged(nameof(IsLowTime));
+    }
+
+    partial void OnHasTimeLimitChanged(bool value)
+    {
+        OnPropertyChanged(nameof(TimeLimitLabel));
+        OnPropertyChanged(nameof(TimePercent));
+        OnPropertyChanged(nameof(IsLowTime));
+    }
+
+    partial void OnAnsweredCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(UnansweredCount));
+        OnPropertyChanged(nameof(AnswerProgressPercent));
+        OnPropertyChanged(nameof(AnswerProgressLabel));
+        OnPropertyChanged(nameof(UnansweredHint));
+        OnPropertyChanged(nameof(HasUnanswered));
+    }
+
+    partial void OnLastResultChanged(TestResult? value) => RaiseResultChanged();
+
+    partial void OnIsFinishedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanSubmit));
+        OnPropertyChanged(nameof(HasUnanswered));
+        OnPropertyChanged(nameof(IsLowTime));
+        RaiseResultChanged();
+        SubmitCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsPracticeModeChanged(bool value) => RaiseResultChanged();
+    partial void OnPracticeCorrectChanged(int value) => RaiseResultChanged();
+    partial void OnPracticeTotalChanged(int value) => RaiseResultChanged();
     partial void OnIsAuthenticatedChanged(bool value) { OnPropertyChanged(nameof(CanSubmit)); SubmitCommand.NotifyCanExecuteChanged(); }
     partial void OnIsBusyChanged(bool value) { OnPropertyChanged(nameof(CanSubmit)); SubmitCommand.NotifyCanExecuteChanged(); }
 

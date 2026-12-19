@@ -203,4 +203,9 @@ public class AchievementItem
     public Achievement Achievement { get; set; } = new();
     public bool IsEarned { get; set; }
     public DateTime? EarnedAt { get; set; }
+
+    public string EarnedAtLabel => IsEarned && EarnedAt is DateTime at
+        ? $"Получено {at.ToLocalTime():dd.MM.yyyy}"
+        : "Ещё не получено";
+    public string StateLabel => IsEarned ? "Получено" : "В процессе";
 }

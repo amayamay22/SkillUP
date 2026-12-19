@@ -359,6 +359,12 @@ public class TestListItem
     public int QuestionCount { get; set; }
     public int Attempts { get; set; }
     public double BestPercent { get; set; }
+
+    public bool IsPassed => Attempts > 0 && BestPercent >= Test.PassingScore;
+    public bool IsFailed => Attempts > 0 && !IsPassed;
+    public string TimeLimitLabel => Test.TimeLimitMinutes > 0 ? $"{Test.TimeLimitMinutes} мин" : "без лимита";
+    public string BestPercentLabel => Attempts == 0 ? "нет попыток" : $"{BestPercent:0}%";
+    public string AttemptsLabel => Attempts == 0 ? "не проходился" : $"попыток: {Attempts}";
 }
 
 /// <summary>Результат попытки + контекст.</summary>
@@ -368,6 +374,12 @@ public class TestResultListItem
     public string TestTitle { get; set; } = string.Empty;
     public string CourseTitle { get; set; } = string.Empty;
     public int PassingScore { get; set; }
+
+    public bool IsPassed => Result.Passed;
+    public string StatusLabel => Result.Passed ? "Сдано" : "Не сдано";
+    public string PercentLabel => $"{Result.Percent:0}%";
+    public string ScoreLabel => $"{Result.Score} из {Result.MaxScore} баллов";
+    public string DateLabel => Result.TakenAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
 }
 
 /// <summary>Разбор одного вопроса: ответ пользователя vs правильный. Этап A1.</summary>

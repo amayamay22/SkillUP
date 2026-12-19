@@ -176,7 +176,51 @@
                             <TextBlock Text="{Binding ServerModeLabel}" FontSize="11.5"
                                        Foreground="{DynamicResource TextSecondary}" />
                         </Border>
+                        <TextBlock Text="{Binding LastCheckedLabel}" FontSize="11.5"
+                                   Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
                     </StackPanel>
+
+                    <!-- Диагностика сервера -->
+                    <Border Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Border}"
+                            BorderThickness="1" CornerRadius="14" Padding="14"
+                            IsVisible="{Binding HasServerDetails}">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Диагностика сервера" FontWeight="SemiBold" FontSize="14" />
+                                <Border Grid.Column="1" Classes="badge badgeSuccess">
+                                    <TextBlock Text="Связь есть" FontSize="10.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Success}" />
+                                </Border>
+                            </Grid>
+                            <UniformGrid Columns="4">
+                                <StackPanel Spacing="2" Margin="0,0,10,0">
+                                    <TextBlock Text="Версия" Classes="caption" />
+                                    <TextBlock Text="{Binding ServerVersionLabel}" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <StackPanel Spacing="2" Margin="0,0,10,0">
+                                    <TextBlock Text="Время работы" Classes="caption" />
+                                    <TextBlock Text="{Binding ServerUptimeLabel}" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Spacing="2" Margin="0,0,10,0">
+                                    <TextBlock Text="Размер базы" Classes="caption" />
+                                    <TextBlock Text="{Binding ServerDatabaseSizeLabel}" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Пользователи" Classes="caption" />
+                                    <TextBlock Text="{Binding ServerUserCount}" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </UniformGrid>
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{Binding ServerUsersBreakdown}" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ServerStartedAt}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding ServerDiscoveryInfo}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
                     <Border Height="1" Background="{DynamicResource Divider}" Margin="0,2" />
 
@@ -190,6 +234,26 @@
 
                     <TextBlock Text="{Binding SyncMessage}" IsVisible="{Binding HasSyncMessage}"
                                Foreground="{DynamicResource TextSecondary}" FontSize="12.5"
+                               TextWrapping="Wrap" />
+
+                    <Border Height="1" Background="{DynamicResource Divider}" Margin="0,2" />
+
+                    <!-- Резервная копия базы сервера -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Резервная копия базы" FontWeight="SemiBold" FontSize="14" />
+                            <TextBlock Text="Скачает копию центральной базы (нужен ключ администратора). Файл сохранится в папку «Документы\\SkillUp Backups»."
+                                       Foreground="{DynamicResource TextSecondary}" FontSize="12"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding BackupDirectory}" Foreground="{DynamicResource TextMuted}"
+                                       FontSize="11" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="soft" VerticalAlignment="Center"
+                                Content="Скачать копию" Command="{Binding DownloadBackupCommand}"
+                                IsEnabled="{Binding CanDownloadBackup}" />
+                    </Grid>
+                    <TextBlock Text="{Binding BackupMessage}" IsVisible="{Binding HasBackupMessage}"
+                               Foreground="{DynamicResource AccentText}" FontSize="12.5"
                                TextWrapping="Wrap" />
 
                     <TextBlock Text="На других компьютерах адрес можно не вводить: нажмите «Найти» или просто войдите в аккаунт — клиент сам найдёт сервер. Для доступа через интернет разместите сервер на VPS и включите HTTPS."

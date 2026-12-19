@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -9,7 +10,10 @@ using SkillUp.Server.Data;
 using SkillUp.Server.Models;
 using SkillUp.Server.Services;
 
+const string ServerVersion = "1.1.0";
+
 var builder = WebApplication.CreateBuilder(args);
+var startedAt = DateTime.UtcNow;
 
 // ------------------------------------------------------------------
 // Конфигурация. Всё можно переопределить переменными окружения.
@@ -75,12 +79,13 @@ builder.Services.Configure<JsonOptions>(options =>
 
 builder.Services.AddSingleton(database);
 builder.Services.AddSingleton(new TokenService(jwtSecret, jwtIssuer, jwtAudience, jwtDays));
+builder.Services.AddSingleton<AuthRateLimiter>();
 builder.Services.AddHostedService(sp => new DiscoveryResponder(
     database,
     discoveryPort,
     httpPort,
     scheme,
-    "1.0.0",
+    ServerVersion,
     sp.GetRequiredService<ILogger<DiscoveryResponder>>()));
 
 builder.Services.AddCors(options =>
@@ -100,6 +105,13 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+// Ошибки чтения JSON (некорректный формат, пустое тело) выбрасываем наверх,
+// чтобы промежуточный слой вернул единый понятный JSON-ответ вместо пустого 400.
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(options =>
+{
+    options.ThrowOnBadRequest = true;
+});
+
 var app = builder.Build();
 
 // ------------------------------------------------------------------
@@ -107,9 +119,36 @@ var app = builder.Build();
 // ------------------------------------------------------------------
 app.Use(async (context, next) =>
 {
+    var stopwatch = Stopwatch.StartNew();
     try
     {
         await next();
+
+        // Единый JSON-ответ для несуществующих API-маршрутов и неподдерживаемых методов.
+        if (!context.Response.HasStarted
+            && context.Request.Path.StartsWithSegments("/api")
+            && context.Response.ContentLength is null or 0
+            && context.Response.StatusCode is StatusCodes.Status404NotFound or StatusCodes.Status405MethodNotAllowed)
+        {
+            var message = context.Response.StatusCode == StatusCodes.Status404NotFound
+                ? "Эндпоинт не найден. Проверьте адрес и версию сервера."
+                : "Метод не поддерживается для этого эндпоинта.";
+            context.Response.ContentType = "application/json; charset=utf-8";
+            await context.Response.WriteAsJsonAsync(new ApiError(message));
+        }
+    }
+    catch (BadHttpRequestException ex)
+    {
+        app.Logger.LogWarning("Некорректный запрос {Method} {Path}: {Message}",
+            context.Request.Method, context.Request.Path, ex.Message);
+        if (!context.Response.HasStarted)
+        {
+            context.Response.StatusCode = ex.StatusCode is >= 400 and < 500
+                ? ex.StatusCode
+                : StatusCodes.Status400BadRequest;
+            context.Response.ContentType = "application/json; charset=utf-8";
+            await context.Response.WriteAsJsonAsync(new ApiError("Некорректный запрос. Проверьте формат JSON и обязательные поля."));
+        }
     }
     catch (Exception ex)
     {
@@ -120,6 +159,18 @@ app.Use(async (context, next) =>
             context.Response.ContentType = "application/json; charset=utf-8";
             await context.Response.WriteAsJsonAsync(new ApiError("Внутренняя ошибка сервера."));
         }
+    }
+    finally
+    {
+        stopwatch.Stop();
+        var status = context.Response.StatusCode;
+        var level = status >= 500 ? LogLevel.Error : LogLevel.Information;
+        app.Logger.Log(level, "HTTP {Method} {Path} -> {Status} за {ElapsedMs} мс ({Client})",
+            context.Request.Method,
+            context.Request.Path,
+            status,
+            stopwatch.ElapsedMilliseconds,
+            context.Connection.RemoteIpAddress?.ToString() ?? "local");
     }
 });
 
@@ -134,24 +185,60 @@ app.MapGet("/", () => Results.Ok(new
 {
     service = "SkillUp.Server",
     status = "ok",
+    version = ServerVersion,
     health = "/api/health",
-    version = "1.0.0",
+    statusUrl = "/api/status",
 }));
 
-app.MapGet("/api/health", (ServerDatabase db) => Results.Ok(new
+app.MapGet("/api/health", (ServerDatabase db, HttpContext context) =>
 {
-    status = "ok",
-    service = "SkillUp.Server",
-    version = "1.0.0",
-    users = db.CountUsers(),
-    serverTime = DateTime.UtcNow,
-}));
+    var stats = db.GetUserStats();
+    context.Response.Headers.CacheControl = "no-store";
+    return Results.Ok(new
+    {
+        status = "ok",
+        service = "SkillUp.Server",
+        version = ServerVersion,
+        users = stats.Total,
+        uptimeSeconds = (long)Math.Max(0, (DateTime.UtcNow - startedAt).TotalSeconds),
+        serverTime = DateTime.UtcNow,
+    });
+});
+
+app.MapGet("/api/status", (ServerDatabase db, HttpContext context) =>
+{
+    var stats = db.GetUserStats();
+    var uptime = DateTime.UtcNow - startedAt;
+    context.Response.Headers.CacheControl = "no-store";
+    return Results.Ok(new
+    {
+        status = "ok",
+        service = "SkillUp.Server",
+        version = ServerVersion,
+        startedAt,
+        uptimeSeconds = (long)Math.Max(0, uptime.TotalSeconds),
+        uptime = FormatUptime(uptime),
+        users = stats.Total,
+        students = stats.Students,
+        teachers = stats.Teachers,
+        newUsersLast7Days = stats.NewLast7Days,
+        databaseSizeBytes = db.GetDatabaseSizeBytes(),
+        discoveryPort,
+        httpPort,
+        scheme,
+        serverTime = DateTime.UtcNow,
+    });
+});
 
 // ------------------------------------------------------------------
 // Регистрация и вход
 // ------------------------------------------------------------------
-app.MapPost("/api/auth/register", (RegisterRequest request, ServerDatabase db, TokenService tokens) =>
+app.MapPost("/api/auth/register", (RegisterRequest request, ServerDatabase db, TokenService tokens,
+    AuthRateLimiter limiter, HttpContext context) =>
 {
+    var limited = CheckRateLimit(limiter, context, "register", limit: 5, TimeSpan.FromMinutes(1));
+    if (limited is not null) return limited;
+
     var name = (request.Name ?? string.Empty).Trim();
     var email = ServerDatabase.NormalizeEmail(request.Email);
     var password = request.Password ?? string.Empty;
@@ -173,8 +260,12 @@ app.MapPost("/api/auth/register", (RegisterRequest request, ServerDatabase db, T
     return Results.Ok(new AuthResponse(tokens.CreateToken(user), UserDto.From(user)));
 });
 
-app.MapPost("/api/auth/login", (LoginRequest request, ServerDatabase db, TokenService tokens) =>
+app.MapPost("/api/auth/login", (LoginRequest request, ServerDatabase db, TokenService tokens,
+    AuthRateLimiter limiter, HttpContext context) =>
 {
+    var limited = CheckRateLimit(limiter, context, "login", limit: 10, TimeSpan.FromMinutes(1));
+    if (limited is not null) return limited;
+
     var email = ServerDatabase.NormalizeEmail(request.Email);
     var password = request.Password ?? string.Empty;
 
@@ -267,22 +358,63 @@ app.MapPut("/api/users/me/password", (ChangePasswordRequest request, ClaimsPrinc
 }).RequireAuthorization();
 
 // ------------------------------------------------------------------
-// Администрирование: список/импорт/удаление пользователей
+// Администрирование: список/импорт/удаление пользователей,
+// статистика и резервная копия базы.
 // ------------------------------------------------------------------
 app.MapGet("/api/users", (HttpContext context, ServerDatabase db) =>
 {
     if (!HasAdminKey(context, adminKey))
-        return Results.Json(new ApiError("Нужен корректный ключ администратора."),
-            statusCode: StatusCodes.Status403Forbidden);
+        return AdminKeyRequired();
 
     return Results.Ok(db.ListUsers().Select(UserDto.From).ToList());
+});
+
+app.MapGet("/api/admin/stats", (HttpContext context, ServerDatabase db) =>
+{
+    if (!HasAdminKey(context, adminKey))
+        return AdminKeyRequired();
+
+    var stats = db.GetUserStats();
+    var uptime = DateTime.UtcNow - startedAt;
+    return Results.Ok(new
+    {
+        status = "ok",
+        version = ServerVersion,
+        startedAt,
+        uptimeSeconds = (long)Math.Max(0, uptime.TotalSeconds),
+        uptime = FormatUptime(uptime),
+        users = stats.Total,
+        students = stats.Students,
+        teachers = stats.Teachers,
+        newUsersLast7Days = stats.NewLast7Days,
+        databaseSizeBytes = db.GetDatabaseSizeBytes(),
+        serverTime = DateTime.UtcNow,
+    });
+});
+
+app.MapGet("/api/admin/backup", (HttpContext context, ServerDatabase db) =>
+{
+    if (!HasAdminKey(context, adminKey))
+        return AdminKeyRequired();
+
+    try
+    {
+        var bytes = db.CreateBackup();
+        var fileName = $"skillup-server-{DateTime.Now:yyyyMMdd-HHmmss}.db";
+        return Results.File(bytes, "application/octet-stream", fileName);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Не удалось создать резервную копию базы");
+        return Results.Json(new ApiError("Не удалось создать резервную копию базы."),
+            statusCode: StatusCodes.Status500InternalServerError);
+    }
 });
 
 app.MapPost("/api/users/import", (HttpContext context, ImportUsersRequest request, ServerDatabase db) =>
 {
     if (!HasAdminKey(context, adminKey))
-        return Results.Json(new ApiError("Нужен корректный ключ администратора."),
-            statusCode: StatusCodes.Status403Forbidden);
+        return AdminKeyRequired();
 
     var result = db.Import(request.Users ?? new List<ImportUserRequest>());
     return Results.Ok(result);
@@ -291,8 +423,7 @@ app.MapPost("/api/users/import", (HttpContext context, ImportUsersRequest reques
 app.MapDelete("/api/users/{id:int}", (HttpContext context, int id, ServerDatabase db) =>
 {
     if (!HasAdminKey(context, adminKey))
-        return Results.Json(new ApiError("Нужен корректный ключ администратора."),
-            statusCode: StatusCodes.Status403Forbidden);
+        return AdminKeyRequired();
 
     return db.Delete(id)
         ? Results.Ok(new { deleted = true, id })
@@ -302,16 +433,44 @@ app.MapDelete("/api/users/{id:int}", (HttpContext context, int id, ServerDatabas
 // ------------------------------------------------------------------
 // Запуск
 // ------------------------------------------------------------------
-app.Logger.LogInformation("SkillUp API запущен: {Urls}", urls);
+app.Logger.LogInformation("SkillUp API v{Version} запущен: {Urls}", ServerVersion, urls);
 app.Logger.LogInformation("Центральная база: {DbPath}", database.DbPath);
+app.Logger.LogInformation("Автопоиск в сети: UDP {DiscoveryPort} -> {Scheme}://<ip>:{HttpPort}", discoveryPort, scheme, httpPort);
 app.Logger.LogInformation("Демо-вход: demo@example.com / demo1234");
-app.Logger.LogInformation("Админ-ключ задан. Для списка пользователей используйте заголовок X-Admin-Key.");
+app.Logger.LogInformation("Для админ-эндпоинтов используйте заголовок X-Admin-Key.");
 
 app.Run();
 
 // ==================================================================
 // Локальные функции
 // ==================================================================
+static IResult? CheckRateLimit(AuthRateLimiter limiter, HttpContext context, string category, int limit, TimeSpan window)
+{
+    var ip = context.Connection.RemoteIpAddress?.ToString();
+    if (limiter.IsAllowed(category, ip, limit, window, out var retryAfter))
+        return null;
+
+    context.Response.Headers.RetryAfter = retryAfter.ToString();
+    return Results.Json(
+        new ApiError($"Слишком много попыток. Попробуйте снова через {retryAfter} сек."),
+        statusCode: StatusCodes.Status429TooManyRequests);
+}
+
+static IResult AdminKeyRequired()
+    => Results.Json(new ApiError("Нужен корректный ключ администратора в заголовке X-Admin-Key."),
+        statusCode: StatusCodes.Status403Forbidden);
+
+static string FormatUptime(TimeSpan uptime)
+{
+    if (uptime.TotalDays >= 1)
+        return $"{(int)uptime.TotalDays} д {uptime.Hours} ч {uptime.Minutes} мин";
+    if (uptime.TotalHours >= 1)
+        return $"{uptime.Hours} ч {uptime.Minutes} мин";
+    if (uptime.TotalMinutes >= 1)
+        return $"{uptime.Minutes} мин {uptime.Seconds} сек";
+    return $"{Math.Max(0, uptime.Seconds)} сек";
+}
+
 static UserRecord? GetCurrentUser(ClaimsPrincipal principal, ServerDatabase db)
 {
     var raw = principal.FindFirstValue(JwtRegisteredClaimNames.Sub)

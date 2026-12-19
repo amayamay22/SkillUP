@@ -23,12 +23,16 @@
 
             <!-- Ошибка -->
             <Border Classes="card" IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+                    <Button Classes="soft" Content="К списку тестов" Command="{Binding BackToTestsCommand}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
             </Border>
 
             <!-- Шапка теста -->
-            <Border Classes="hero">
-                <Grid ColumnDefinitions="Auto,*">
+            <Border Classes="hero" IsVisible="{Binding HasTest}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
                     <Border Width="72" Height="72" CornerRadius="20" VerticalAlignment="Top"
                             Background="{DynamicResource AccentGradient2}"
                             BoxShadow="0 8 22 0 #59000000" Margin="0,0,20,0">
@@ -56,19 +60,74 @@
                                 <TextBlock Text="{Binding PassingScore, StringFormat={}порог {0}%}" FontSize="11"
                                            Foreground="{DynamicResource HeroText}" />
                             </Border>
-                            <Border Classes="pill" IsVisible="{Binding HasTimeLimit}">
-                                <TextBlock Text="{Binding TimeLimitLabel}" FontSize="11"
+                            <Border Classes="pill" Background="{DynamicResource HeroPanel}" BorderBrush="{DynamicResource HeroPanelBorder}"
+                                    IsVisible="{Binding IsPracticeMode}">
+                                <TextBlock Text="Тренировка · без сохранения" FontSize="11"
                                            Foreground="{DynamicResource Warning}" FontWeight="SemiBold" />
                             </Border>
                         </StackPanel>
                     </StackPanel>
+
+                    <!-- Таймер -->
+                    <Border Grid.Column="2" Classes="heroPanel" MinWidth="168" VerticalAlignment="Center"
+                            IsVisible="{Binding HasTimeLimit}" Margin="16,0,0,0">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="ВРЕМЯ" FontSize="9.5" FontWeight="Bold" LetterSpacing="1.4"
+                                       Foreground="{DynamicResource HeroTextMuted}" />
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Path Data="{x:Static ctrl:VectorIcons.Clock}" Classes="glyph"
+                                      Stroke="{DynamicResource Warning}" Width="17" Height="17" Stretch="Uniform"
+                                      VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding TimeLimitLabel}" FontSize="15" FontWeight="Bold"
+                                           Foreground="{DynamicResource HeroText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <ProgressBar Value="{Binding TimePercent}" Minimum="0" Maximum="100"
+                                         Height="5" Background="{DynamicResource HeroPanelBorder}" />
+                            <TextBlock Text="Время заканчивается — тест сдастся автоматически."
+                                       FontSize="10.5" Foreground="{DynamicResource Warning}"
+                                       TextWrapping="Wrap" IsVisible="{Binding IsLowTime}" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
 
             <!-- Не авторизован -->
             <Border Classes="card" IsVisible="{Binding !IsAuthenticated}">
-                <TextBlock Text="Войдите в аккаунт, чтобы проходить тесты и сохранять результаты."
-                           Foreground="{DynamicResource Warning}" TextWrapping="Wrap" />
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Войдите в аккаунт, чтобы проходить тесты и сохранять результаты."
+                               Foreground="{DynamicResource Warning}" TextWrapping="Wrap" />
+                    <Button Classes="soft" Content="Ко входу" HorizontalAlignment="Left"
+                            Command="{Binding BackToTestsCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Прогресс ответов -->
+            <Border Classes="card" IsVisible="{Binding HasQuestions}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Width="34" Height="34" CornerRadius="10"
+                                    Background="{DynamicResource AccentSoft}"
+                                    BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                                <Path Data="{x:Static ctrl:VectorIcons.Notebook}" Classes="glyph"
+                                      Stroke="{DynamicResource AccentText}" Width="16" Height="16" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding AnswerProgressLabel}" FontWeight="SemiBold" FontSize="15"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding AnswerProgressPercent, StringFormat={}{0:0}%}" FontSize="11"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
+                        </Border>
+                    </Grid>
+                    <ProgressBar Value="{Binding AnswerProgressPercent}" Minimum="0" Maximum="100" Height="7" />
+                    <TextBlock Text="{Binding UnansweredHint}" Foreground="{DynamicResource Warning}"
+                               FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasUnanswered}" />
+                    <TextBlock Text="Все вопросы отвечены — можно завершать тест."
+                               Foreground="{DynamicResource Success}" FontSize="12" TextWrapping="Wrap"
+                               IsVisible="{Binding !HasUnanswered}" />
+                </StackPanel>
             </Border>
 
             <!-- Вопросы -->
@@ -78,20 +137,35 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:QuestionViewModel">
-                        <Border Classes="card" x:Name="QRoot">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Points, StringFormat={}{0} балл(ов)}" Foreground="{DynamicResource TextMuted}" />
+                        <Border Classes="card">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border Width="32" Height="32" CornerRadius="10"
+                                            Background="{DynamicResource AccentGradient}">
+                                        <TextBlock Text="{Binding Number}" FontWeight="Bold" FontSize="13"
+                                                   Foreground="#FFFFFF" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Text="{Binding TypeLabel}" FontSize="11" Foreground="{DynamicResource TextMuted}" />
+                                        <TextBlock Text="{Binding Points, StringFormat={}{0} балл(ов)}" FontSize="11"
+                                                   Foreground="{DynamicResource AccentText}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{Binding Text}" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" />
 
                                 <!-- Single choice -->
                                 <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding IsSingle}" x:Name="SingleList">
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <RadioButton Content="{Binding Text}"
-                                                         IsChecked="{Binding IsSelected, Mode=OneWay}"
-                                                         Command="{Binding $parent[ItemsControl].DataContext.SelectSingleCommand}"
-                                                         CommandParameter="{Binding}" />
+                                            <Border Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Border}"
+                                                    BorderThickness="1" CornerRadius="10" Padding="10,6">
+                                                <RadioButton Content="{Binding Text}"
+                                                             IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                             Command="{Binding $parent[ItemsControl].DataContext.SelectSingleCommand}"
+                                                             CommandParameter="{Binding}" />
+                                            </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -101,7 +175,10 @@
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <CheckBox Content="{Binding Text}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                            <Border Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Border}"
+                                                    BorderThickness="1" CornerRadius="10" Padding="10,6">
+                                                <CheckBox Content="{Binding Text}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                            </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -118,47 +195,122 @@
 
             <!-- Сдача -->
             <Border Classes="card" IsVisible="{Binding !IsFinished}">
-                <StackPanel Spacing="8">
-                    <Button Classes="accent" Content="Завершить и проверить" HorizontalAlignment="Left"
-                            Command="{Binding SubmitCommand}" IsEnabled="{Binding CanSubmit}" />
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                            <TextBlock Text="Готовы завершить тест?" FontWeight="SemiBold" FontSize="15" />
+                            <TextBlock Text="{Binding AnswerProgressLabel}" Classes="caption" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="accent" HorizontalAlignment="Right"
+                                Command="{Binding SubmitCommand}" IsEnabled="{Binding CanSubmit}"
+                                VerticalAlignment="Center" Padding="20,10">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Path Data="{x:Static ctrl:VectorIcons.CheckCircle}" Classes="glyph"
+                                      Stroke="{Binding $parent[Button].Foreground}" Width="16" Height="16"
+                                      Stretch="Uniform" VerticalAlignment="Center" />
+                                <TextBlock Text="Завершить и проверить" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
                     <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding TimeLimitLabel}" Foreground="{DynamicResource Warning}" IsVisible="{Binding HasTimeLimit}" />
                 </StackPanel>
             </Border>
 
-            <!-- Результат -->
-            <Border Classes="card" IsVisible="{Binding IsFinished}">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="{Binding StatusMessage}" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock FontSize="30" FontWeight="Bold" Foreground="{DynamicResource AccentText}"
-                               Text="{Binding LastResult.Percent, StringFormat={}{0:0}%}" />
-                    <TextBlock Text="{Binding LastResult.Score, StringFormat={}{0} балл(ов)}" />
-                    <TextBlock Text="{Binding PassingScore, StringFormat={}проходной порог {0}%}" Foreground="{DynamicResource TextSecondary}" />
-                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
-                        <Button Content="Попробовать снова" Command="{Binding RestartCommand}" />
-                        <Button Classes="accent" Content="Мои результаты" Command="{Binding OpenResultsCommand}" />
-                        <Button Content="К списку тестов" Command="{Binding BackToTestsCommand}" />
-                        <Button Classes="accent" Content="Повторить только неправильные"
-                                Command="{Binding RetryMistakesCommand}" IsVisible="{Binding HasMistakes}" />
-                    </StackPanel>
+            <!-- Результат обычной попытки -->
+            <Border Classes="card" IsVisible="{Binding IsNormalResult}">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="РЕЗУЛЬТАТ ТЕСТА" Classes="eyebrow" />
+                            <TextBlock Text="{Binding ResultGradeLabel}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ResultThresholdLabel}" Foreground="{DynamicResource TextSecondary}" FontSize="12" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="pill" VerticalAlignment="Top"
+                                Background="{DynamicResource SuccessSoft}" BorderBrush="{DynamicResource Success}"
+                                IsVisible="{Binding ResultPassed}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Data="{x:Static ctrl:VectorIcons.CheckCircle}" Classes="glyph"
+                                      Stroke="{DynamicResource Success}" Width="13" Height="13" Stretch="Uniform"
+                                      VerticalAlignment="Center" />
+                                <TextBlock Text="Сдано" Foreground="{DynamicResource Success}" FontWeight="SemiBold" FontSize="11.5" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Classes="pill" VerticalAlignment="Top"
+                                Background="{DynamicResource DangerSoft}" BorderBrush="{DynamicResource Danger}"
+                                IsVisible="{Binding !ResultPassed}">
+                            <TextBlock Text="Не сдано" Foreground="{DynamicResource Danger}" FontWeight="SemiBold" FontSize="11.5" />
+                        </Border>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20">
+                        <Border Width="120" Height="120" CornerRadius="24"
+                                Background="{DynamicResource AccentSoft}"
+                                BorderBrush="{DynamicResource AccentLine}" BorderThickness="1">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="0">
+                                <TextBlock Text="{Binding ResultPercentLabel}" FontSize="34" FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentText}" HorizontalAlignment="Center" />
+                                <TextBlock Text="результат" Classes="caption" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+                            <TextBlock Text="{Binding ResultScoreLabel}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+                                <Button Classes="accent" Content="Пройти ещё раз" Command="{Binding RestartCommand}" />
+                                <Button Classes="soft" Content="Повторить только неправильные"
+                                        Command="{Binding RetryMistakesCommand}" IsVisible="{Binding HasMistakes}" />
+                                <Button Content="Мои результаты" Command="{Binding OpenResultsCommand}" />
+                                <Button Classes="ghost" Content="К списку тестов" Command="{Binding BackToTestsCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
 
                     <!-- Этап A1 — разбор ошибок -->
-                    <Border IsVisible="{Binding HasMistakes}" Background="{DynamicResource SurfaceAlt}" CornerRadius="12" Padding="12">
+                    <Border IsVisible="{Binding HasMistakes}" Background="{DynamicResource SurfaceAlt}" CornerRadius="14" Padding="16">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="{Binding MistakeCount, StringFormat={}Разбор ошибок ({0})}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding MistakeCount, StringFormat={}Разбор ошибок ({0})}" FontWeight="SemiBold" FontSize="15" />
                             <ItemsControl ItemsSource="{Binding Mistakes}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="svc:QuestionResult">
-                                        <StackPanel Spacing="4" Margin="0,0,0,8">
-                                            <TextBlock Text="{Binding Question.Text}" TextWrapping="Wrap" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding UserAnswerDisplay, StringFormat={}Ваш ответ: {0}}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding CorrectAnswerDisplay, StringFormat={}Правильно: {0}}" Foreground="{DynamicResource Success}" TextWrapping="Wrap" />
-                                        </StackPanel>
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}"
+                                                BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                                            <StackPanel Spacing="5">
+                                                <TextBlock Text="{Binding Question.Text}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding UserAnswerDisplay, StringFormat={}Ваш ответ: {0}}"
+                                                           Foreground="{DynamicResource Danger}" TextWrapping="Wrap" FontSize="12.5" />
+                                                <TextBlock Text="{Binding CorrectAnswerDisplay, StringFormat={}Правильно: {0}}"
+                                                           Foreground="{DynamicResource Success}" TextWrapping="Wrap" FontSize="12.5" />
+                                            </StackPanel>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
                     </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Результат тренировки -->
+            <Border Classes="card" IsVisible="{Binding IsPracticeResult}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="ТРЕНИРОВКА" Classes="eyebrow" />
+                            <TextBlock Text="{Binding PracticeSummary}" FontSize="22" FontWeight="Bold" />
+                            <TextBlock Text="{Binding PracticeHint}" Foreground="{DynamicResource TextSecondary}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="pill" VerticalAlignment="Top" IsVisible="{Binding PracticeAllCorrect}"
+                                Background="{DynamicResource SuccessSoft}" BorderBrush="{DynamicResource Success}">
+                            <TextBlock Text="Все верно" Foreground="{DynamicResource Success}" FontWeight="SemiBold" FontSize="11.5" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Text="Результат тренировки не сохраняется в историю." Classes="caption" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Classes="accent" Content="Пройти тест полностью" Command="{Binding RestartCommand}" />
+                        <Button Content="К списку тестов" Command="{Binding BackToTestsCommand}" />
+                        <Button Classes="ghost" Content="Мои результаты" Command="{Binding OpenResultsCommand}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

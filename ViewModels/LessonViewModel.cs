@@ -50,7 +50,12 @@ public partial class LessonViewModel : ViewModelBase
     public bool CanGoNext => CurrentIndex >= 0 && CurrentIndex < TotalLessons - 1;
     public double CourseProgressPercent => TotalLessons == 0 ? 0 : Math.Round(100.0 * CompletedLessons / TotalLessons, 0);
     public bool CanMarkComplete => HasLesson && IsAuthenticated && !IsCompleted && !IsBusy;
+    public bool CanMarkAndNext => CanMarkComplete && CanGoNext;
     public string AuthHint => IsAuthenticated ? string.Empty : "Войдите в аккаунт, чтобы сохранять прогресс.";
+    public string ReadingTimeLabel => !HasLesson
+        ? string.Empty
+        : $"≈ {Math.Max(1, (int)Math.Ceiling(Content.Length / 900.0))} мин чтения";
+    public string CompletionLabel => IsCompleted ? "Урок пройден" : "Урок ещё не отмечен";
 
     public LessonViewModel()
     {
@@ -94,9 +99,16 @@ public partial class LessonViewModel : ViewModelBase
             CourseTitle = course?.Course.Title ?? string.Empty;
             SubjectName = course?.SubjectName ?? string.Empty;
 
+            var completedIds = userId is null
+                ? new HashSet<int>()
+                : _progress.GetCompletedLessonIds(userId.Value, lesson.CourseId);
+
             CourseLessons.Clear();
             foreach (var l in _catalog.GetLessons(lesson.CourseId))
+            {
+                l.IsCompleted = completedIds.Contains(l.Id);
                 CourseLessons.Add(l);
+            }
 
             TotalLessons = CourseLessons.Count;
             CurrentIndex = IndexOfCurrent();
@@ -181,19 +193,37 @@ public partial class LessonViewModel : ViewModelBase
 
     // ----- Прогресс -----
 
+    /// <summary>Отметить урок пройденным и сразу открыть следующий (если есть).</summary>
+    [RelayCommand(CanExecute = nameof(CanMarkAndNext))]
+    private void MarkAndNext()
+    {
+        if (!CanMarkAndNext) return;
+        if (!TryMarkCompleted()) return;
+
+        if (CanGoNext)
+            Load(CourseLessons[CurrentIndex + 1].Id);
+        StatusMessage = "Урок пройден — вы перешли к следующему.";
+    }
+
     /// <summary>Отметить урок как пройденный. Идемпотентно, без дублей. Только для вошедшего.</summary>
     [RelayCommand(CanExecute = nameof(CanMarkComplete))]
     private void MarkLessonCompleted()
+    {
+        if (TryMarkCompleted())
+            StatusMessage = "Урок отмечен как пройденный.";
+    }
+
+    private bool TryMarkCompleted()
     {
         var user = AuthService.Instance.CurrentUser;
         if (Lesson is null || user is null)
         {
             StatusMessage = "Войдите в аккаунт, чтобы сохранять прогресс.";
-            return;
+            return false;
         }
 
         if (IsBusy || IsCompleted)
-            return;
+            return false;
 
         try
         {
@@ -203,12 +233,13 @@ public partial class LessonViewModel : ViewModelBase
 
             IsCompleted = true;
             RecalculateProgress(user.Id, Lesson.CourseId);
-            StatusMessage = "Урок отмечен как пройденный.";
             ErrorMessage = string.Empty;
+            return true;
         }
         catch (Exception ex)
         {
             StatusMessage = $"Не удалось сохранить прогресс: {ex.Message}";
+            return false;
         }
         finally
         {
@@ -246,12 +277,19 @@ public partial class LessonViewModel : ViewModelBase
         if (userId is null)
         {
             CompletedLessons = 0;
+            foreach (var l in CourseLessons) l.IsCompleted = false;
         }
         else
         {
             var p = _progress.GetCourseProgress(userId.Value, courseId);
             CompletedLessons = p.Completed;
+            var completedIds = _progress.GetCompletedLessonIds(userId.Value, courseId);
+            foreach (var l in CourseLessons)
+                l.IsCompleted = completedIds.Contains(l.Id);
         }
+
+        foreach (var l in CourseLessons)
+            l.IsCurrent = l.Id == Lesson?.Id;
 
         OnPropertyChanged(nameof(CourseProgressPercent));
     }
@@ -294,8 +332,11 @@ public partial class LessonViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanGoNext));
         OnPropertyChanged(nameof(CourseProgressPercent));
         OnPropertyChanged(nameof(CanMarkComplete));
+        OnPropertyChanged(nameof(CanMarkAndNext));
         OnPropertyChanged(nameof(CanUnmark));
         OnPropertyChanged(nameof(AuthHint));
+        OnPropertyChanged(nameof(ReadingTimeLabel));
+        OnPropertyChanged(nameof(CompletionLabel));
     }
 
     private void NotifyCommands()
@@ -303,6 +344,7 @@ public partial class LessonViewModel : ViewModelBase
         PreviousLessonCommand.NotifyCanExecuteChanged();
         NextLessonCommand.NotifyCanExecuteChanged();
         MarkLessonCompletedCommand.NotifyCanExecuteChanged();
+        MarkAndNextCommand.NotifyCanExecuteChanged();
         UnmarkLessonCompletedCommand.NotifyCanExecuteChanged();
     }
 
@@ -317,6 +359,7 @@ public partial class LessonViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanGoNext));
         PreviousLessonCommand.NotifyCanExecuteChanged();
         NextLessonCommand.NotifyCanExecuteChanged();
+        MarkAndNextCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnTotalLessonsChanged(int value)
@@ -332,25 +375,32 @@ public partial class LessonViewModel : ViewModelBase
     partial void OnIsCompletedChanged(bool value)
     {
         OnPropertyChanged(nameof(CanMarkComplete));
+        OnPropertyChanged(nameof(CanMarkAndNext));
         OnPropertyChanged(nameof(CanUnmark));
+        OnPropertyChanged(nameof(CompletionLabel));
         MarkLessonCompletedCommand.NotifyCanExecuteChanged();
+        MarkAndNextCommand.NotifyCanExecuteChanged();
         UnmarkLessonCompletedCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsBusyChanged(bool value)
     {
         OnPropertyChanged(nameof(CanMarkComplete));
+        OnPropertyChanged(nameof(CanMarkAndNext));
         OnPropertyChanged(nameof(CanUnmark));
         MarkLessonCompletedCommand.NotifyCanExecuteChanged();
+        MarkAndNextCommand.NotifyCanExecuteChanged();
         UnmarkLessonCompletedCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsAuthenticatedChanged(bool value)
     {
         OnPropertyChanged(nameof(CanMarkComplete));
+        OnPropertyChanged(nameof(CanMarkAndNext));
         OnPropertyChanged(nameof(CanUnmark));
         OnPropertyChanged(nameof(AuthHint));
         MarkLessonCompletedCommand.NotifyCanExecuteChanged();
+        MarkAndNextCommand.NotifyCanExecuteChanged();
         UnmarkLessonCompletedCommand.NotifyCanExecuteChanged();
     }
 }

@@ -87,8 +87,11 @@
                     <SolidColorBrush x:Key="Success" Color="#34D399" />
                     <SolidColorBrush x:Key="SuccessSoft" Color="#2234D399" />
                     <SolidColorBrush x:Key="Warning" Color="#FBBF24" />
+                    <SolidColorBrush x:Key="WarningSoft" Color="#26FBBF24" />
                     <SolidColorBrush x:Key="Danger" Color="#F87171" />
+                    <SolidColorBrush x:Key="DangerSoft" Color="#26F87171" />
                     <SolidColorBrush x:Key="Info" Color="#60A5FA" />
+                    <SolidColorBrush x:Key="InfoSoft" Color="#2660A5FA" />
 
                     <!-- Shadow -->
                     <SolidColorBrush x:Key="Shadow" Color="#66000000" />
@@ -174,8 +177,11 @@
                     <SolidColorBrush x:Key="Success" Color="#059669" />
                     <SolidColorBrush x:Key="SuccessSoft" Color="#1F059669" />
                     <SolidColorBrush x:Key="Warning" Color="#D97706" />
+                    <SolidColorBrush x:Key="WarningSoft" Color="#1FD97706" />
                     <SolidColorBrush x:Key="Danger" Color="#DC2626" />
+                    <SolidColorBrush x:Key="DangerSoft" Color="#1FDC2626" />
                     <SolidColorBrush x:Key="Info" Color="#2563EB" />
+                    <SolidColorBrush x:Key="InfoSoft" Color="#1F2563EB" />
 
                     <!-- Shadow -->
                     <SolidColorBrush x:Key="Shadow" Color="#22000000" />
@@ -306,6 +312,18 @@
         <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
     </Style>
 
+    <!-- Заблокированная кнопка -->
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+
+    <Style Selector="Button:pressed">
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentLine}" />
+        <Setter Property="RenderTransform" Value="scale(0.98)" />
+    </Style>
+
     <Style Selector="Button.soft">
         <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
@@ -317,6 +335,11 @@
         <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
         <Setter Property="Opacity" Value="1" />
     </Style>
+    <Style Selector="Button.soft:pressed">
+        <Setter Property="Background" Value="{DynamicResource AccentPressed}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentPressed}" />
+    </Style>
 
     <Style Selector="Button.ghost">
         <Setter Property="Background" Value="Transparent" />
@@ -325,6 +348,10 @@
     <Style Selector="Button.ghost:pointerover">
         <Setter Property="Background" Value="{DynamicResource CardHover}" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="Button.ghost:pressed">
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
     </Style>
 
     <Style Selector="Button.danger">
@@ -336,6 +363,86 @@
         <Setter Property="Background" Value="{DynamicResource Danger}" />
         <Setter Property="Foreground" Value="#FFFFFF" />
         <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.danger:pressed">
+        <Setter Property="Background" Value="{DynamicResource Danger}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="Opacity" Value="0.82" />
+    </Style>
+
+    <!-- Семантические и служебные варианты -->
+    <Style Selector="Button.success">
+        <Setter Property="Background" Value="{DynamicResource SuccessSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Success}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Success}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.success:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Success}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <Style Selector="Button.warning">
+        <Setter Property="Background" Value="{DynamicResource WarningSoft}" />
+        <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Warning}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.warning:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Warning}" />
+        <Setter Property="Foreground" Value="#1A1300" />
+    </Style>
+
+    <Style Selector="Button.small">
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="CornerRadius" Value="9" />
+    </Style>
+
+    <Style Selector="Button.actionTile">
+        <Setter Property="Background" Value="{DynamicResource Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="MinHeight" Value="70" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.actionTile:pointerover">
+        <Setter Property="Background" Value="{DynamicResource CardHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentLine}" />
+    </Style>
+    <Style Selector="Button.actionTile:pressed">
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentText}" />
+    </Style>
+
+    <!-- Компактные статусные бейджи -->
+    <Style Selector="Border.badge">
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="9,4" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badgeSuccess">
+        <Setter Property="Background" Value="{DynamicResource SuccessSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Success}" />
+    </Style>
+    <Style Selector="Border.badgeWarning">
+        <Setter Property="Background" Value="{DynamicResource WarningSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Warning}" />
+    </Style>
+    <Style Selector="Border.badgeDanger">
+        <Setter Property="Background" Value="{DynamicResource DangerSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="Border.badgeInfo">
+        <Setter Property="Background" Value="{DynamicResource InfoSoft}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Info}" />
     </Style>
 
     <!-- Круглая иконка-кнопка (камера на аватаре и т.п.) -->

@@ -38,46 +38,99 @@
 
             <!-- Прогресс по ачивкам -->
             <Border Classes="hero" IsVisible="{Binding IsAuthenticated}" Padding="26">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                    <Border Width="64" Height="64" CornerRadius="20" Background="#28FFFFFF"
-                            BorderBrush="#44FFFFFF" BorderThickness="1">
-                        <Path Data="{x:Static ctrl:VectorIcons.Trophy}" Classes="glyph"
-                              Stroke="{DynamicResource Accent2}" StrokeThickness="1.7"
-                              Width="32" Height="32" Stretch="Uniform"
-                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <StackPanel Spacing="16">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="64" Height="64" CornerRadius="20" Background="#28FFFFFF"
+                                BorderBrush="#44FFFFFF" BorderThickness="1">
+                            <Path Data="{x:Static ctrl:VectorIcons.Trophy}" Classes="glyph"
+                                  Stroke="{DynamicResource Accent2}" StrokeThickness="1.7"
+                                  Width="32" Height="32" Stretch="Uniform"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="20,0" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="КОЛЛЕКЦИЯ НАГРАД" Classes="eyebrow"
+                                       Foreground="{DynamicResource HeroTextMuted}" />
+                            <TextBlock Text="{Binding SummaryLabel}"
+                                       FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource HeroText}" TextWrapping="Wrap" />
+                            <ProgressBar Value="{Binding Percent}" Minimum="0" Maximum="100"
+                                         Height="8" Background="{DynamicResource HeroPanelBorder}"
+                                         Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding FilterSummary}"
+                                       FontSize="11.5" Foreground="{DynamicResource HeroTextMuted}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="90">
+                            <TextBlock Text="{Binding EarnedCount}" FontSize="42" FontWeight="Bold"
+                                       Foreground="{DynamicResource HeroText}" HorizontalAlignment="Right"
+                                       LetterSpacing="-1" />
+                            <TextBlock Text="получено" Classes="caption"
+                                       Foreground="{DynamicResource HeroTextMuted}"
+                                       HorizontalAlignment="Right" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Ближайшая цель -->
+                    <Border Classes="heroPanel" IsVisible="{Binding HasNextGoal}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Path Data="{x:Static ctrl:VectorIcons.Target}" Classes="glyph"
+                                  Stroke="{DynamicResource Accent2}" Width="18" Height="18"
+                                  Stretch="Uniform" VerticalAlignment="Center" />
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Следующая цель" FontSize="10.5" FontWeight="Bold"
+                                           LetterSpacing="1" Foreground="{DynamicResource HeroTextMuted}" />
+                                <TextBlock Text="{Binding NextGoalTitle}" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource HeroText}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding NextGoalDescription}" FontSize="12"
+                                           Foreground="{DynamicResource HeroTextMuted}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
                     </Border>
+                </StackPanel>
+            </Border>
 
-                    <StackPanel Grid.Column="1" Margin="20,0" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="КОЛЛЕКЦИЯ НАГРАД" Classes="eyebrow"
-                                   Foreground="{DynamicResource HeroTextMuted}" />
-                        <TextBlock Text="{Binding TotalCount, StringFormat={}из {0} возможных}"
-                                   FontSize="14" Foreground="{DynamicResource HeroTextMuted}" />
-                        <ProgressBar Value="{Binding Percent}" Minimum="0" Maximum="100"
-                                     Height="8" Background="{DynamicResource HeroPanelBorder}"
-                                     Margin="0,2,0,0" />
+            <!-- Фильтры -->
+            <Border Classes="card" Padding="14" IsVisible="{Binding IsAuthenticated}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Все" Command="{Binding SetFilterCommand}" CommandParameter="Все"
+                                Classes.accent="{Binding IsFilterAll}" Classes.ghost="{Binding !IsFilterAll}" />
+                        <Button Content="Полученные" Command="{Binding SetFilterCommand}" CommandParameter="Полученные"
+                                Classes.accent="{Binding IsFilterEarned}" Classes.ghost="{Binding !IsFilterEarned}" />
+                        <Button Content="В процессе" Command="{Binding SetFilterCommand}" CommandParameter="В процессе"
+                                Classes.accent="{Binding IsFilterInProgress}" Classes.ghost="{Binding !IsFilterInProgress}" />
                     </StackPanel>
-
-                    <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="90">
-                        <TextBlock Text="{Binding EarnedCount}" FontSize="42" FontWeight="Bold"
-                                   Foreground="{DynamicResource HeroText}" HorizontalAlignment="Right"
-                                   LetterSpacing="-1" />
-                        <TextBlock Text="получено" Classes="caption"
-                                   Foreground="{DynamicResource HeroTextMuted}"
-                                   HorizontalAlignment="Right" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Border Classes="chip">
+                            <TextBlock Text="{Binding TotalCount, StringFormat={}всего {0}}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondary}" />
+                        </Border>
+                        <Border Classes="badge badgeSuccess">
+                            <TextBlock Text="{Binding EarnedCount, StringFormat={}получено {0}}" FontSize="11"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource Success}" />
+                        </Border>
+                        <Border Classes="badge">
+                            <TextBlock Text="{Binding RemainingCount, StringFormat={}осталось {0}}" FontSize="11"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                        </Border>
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <!-- Все достижения -->
-            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsAuthenticated}">
-                <TextBlock Text="Все достижения" Classes="sectionTitle" VerticalAlignment="Center" />
-                <Border Grid.Column="1" Classes="pill">
-                    <TextBlock Text="{Binding TotalCount, StringFormat={}{0} всего}" FontSize="11"
-                               FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
-                </Border>
-            </Grid>
+            <!-- Пусто по фильтру -->
+            <Border Classes="card emptyState" IsVisible="{Binding IsFilterEmpty}">
+                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="В этой категории пока пусто." FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <Button Classes="soft" Content="Показать все" HorizontalAlignment="Center"
+                            Command="{Binding ResetFilterCommand}" />
+                </StackPanel>
+            </Border>
 
-            <ItemsControl ItemsSource="{Binding All}" IsVisible="{Binding IsAuthenticated}">
+            <!-- Достижения -->
+            <ItemsControl ItemsSource="{Binding VisibleAchievements}"
+                          IsVisible="{Binding HasVisibleAchievements}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
@@ -111,24 +164,32 @@
                                 </StackPanel>
 
                                 <!-- Статус -->
-                                <Border CornerRadius="999" Padding="10,4" HorizontalAlignment="Left"
-                                        Background="{DynamicResource SuccessSoft}" IsVisible="{Binding IsEarned}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Data="{x:Static ctrl:VectorIcons.Check}" Classes="glyph"
-                                              Stroke="{DynamicResource Success}" Width="11" Height="11"
-                                              Stretch="Uniform" VerticalAlignment="Center" />
-                                        <TextBlock Text="Получено" Foreground="{DynamicResource Success}"
-                                                   FontWeight="SemiBold" FontSize="11.5" />
-                                    </StackPanel>
-                                </Border>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Border CornerRadius="999" Padding="10,4" HorizontalAlignment="Left"
+                                            Background="{DynamicResource SuccessSoft}" IsVisible="{Binding IsEarned}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Data="{x:Static ctrl:VectorIcons.Check}" Classes="glyph"
+                                                  Stroke="{DynamicResource Success}" Width="11" Height="11"
+                                                  Stretch="Uniform" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding StateLabel}" Foreground="{DynamicResource Success}"
+                                                       FontWeight="SemiBold" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Border>
 
-                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsEarned}">
-                                    <Path Data="{x:Static ctrl:VectorIcons.Target}" Classes="glyph"
-                                          Stroke="{DynamicResource TextMuted}" Width="13" Height="13"
-                                          Stretch="Uniform" VerticalAlignment="Center" />
-                                    <TextBlock Text="Ещё не получено" Foreground="{DynamicResource TextMuted}"
-                                               FontSize="11.5" VerticalAlignment="Center" />
-                                </StackPanel>
+                                    <Border Classes="chip" HorizontalAlignment="Left" IsVisible="{Binding !IsEarned}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Data="{x:Static ctrl:VectorIcons.Target}" Classes="glyph"
+                                                  Stroke="{DynamicResource TextMuted}" Width="13" Height="13"
+                                                  Stretch="Uniform" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding StateLabel}" Foreground="{DynamicResource TextMuted}"
+                                                       FontSize="11.5" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Grid.Column="1" Text="{Binding EarnedAtLabel}" FontSize="11"
+                                               Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" />
+                                </Grid>
                             </StackPanel>
                         </Border>
                     </DataTemplate>

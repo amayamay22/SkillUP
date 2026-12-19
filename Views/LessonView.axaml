@@ -64,8 +64,13 @@
                         <TextBlock Text="{Binding Title}" FontSize="26" FontWeight="Bold"
                                    Foreground="{DynamicResource HeroText}" TextWrapping="Wrap"
                                    LetterSpacing="-0.4" />
-                        <TextBlock Text="{Binding PositionLabel}" Foreground="{DynamicResource HeroTextMuted}"
-                                   FontSize="12" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding PositionLabel}" Foreground="{DynamicResource HeroTextMuted}"
+                                       FontSize="12" />
+                            <TextBlock Text="•" Foreground="{DynamicResource HeroTextMuted}" FontSize="12" />
+                            <TextBlock Text="{Binding ReadingTimeLabel}" Foreground="{DynamicResource HeroTextMuted}"
+                                       FontSize="12" />
+                        </StackPanel>
 
                         <!-- Бейдж пройден -->
                         <Border Background="{DynamicResource HeroPanel}" CornerRadius="999" Padding="10,4"
@@ -138,23 +143,33 @@
             <Border Classes="card" IsVisible="{Binding HasLesson}">
                 <StackPanel Spacing="10">
                     <TextBlock Text="Отметка о прохождении" Classes="eyebrow" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Classes="badge" IsVisible="{Binding !IsCompleted}">
+                            <TextBlock Text="{Binding CompletionLabel}" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                        </Border>
+                        <Border Classes="badge badgeSuccess" IsVisible="{Binding IsCompleted}">
+                            <TextBlock Text="Урок пройден" FontSize="11" Foreground="{DynamicResource Success}" FontWeight="SemiBold" />
+                        </Border>
+                        <Border Classes="badge" IsVisible="{Binding !IsAuthenticated}">
+                            <TextBlock Text="Гостевой режим" FontSize="11" Foreground="{DynamicResource Warning}" />
+                        </Border>
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Classes="accent" Content="Отметить и перейти к следующему"
+                                Command="{Binding MarkAndNextCommand}"
+                                IsVisible="{Binding CanGoNext}" />
                         <Button Classes="accent" Content="Отметить как пройденный"
                                 Command="{Binding MarkLessonCompletedCommand}"
-                                IsEnabled="{Binding CanMarkComplete}" />
-                        <Button Content="Снять пройдено"
+                                IsVisible="{Binding !CanGoNext}" />
+                        <Button Content="Снять отметку"
                                 Command="{Binding UnmarkLessonCompletedCommand}"
-                                IsEnabled="{Binding CanUnmark}"
                                 IsVisible="{Binding IsCompleted}" />
-                        <Border Classes="pill" IsVisible="{Binding IsCompleted}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Data="{x:Static ctrl:VectorIcons.Check}" Classes="glyph"
-                                      Stroke="{DynamicResource Success}" Width="11" Height="11"
-                                      Stretch="Uniform" VerticalAlignment="Center" />
-                                <TextBlock Text="Урок уже пройден" Foreground="{DynamicResource Success}"
-                                           FontWeight="SemiBold" FontSize="11.5" />
-                            </StackPanel>
-                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasLesson}">
+                        <Button Content="Предыдущий урок" Command="{Binding PreviousLessonCommand}"
+                                IsEnabled="{Binding CanGoPrevious}" />
+                        <Button Content="Следующий урок" Command="{Binding NextLessonCommand}"
+                                IsEnabled="{Binding CanGoNext}" />
                     </StackPanel>
                     <TextBlock Text="{Binding AuthHint}"
                                Foreground="{DynamicResource Warning}"
@@ -191,16 +206,32 @@
                                         HorizontalContentAlignment="Left" Padding="10,8"
                                         Command="{Binding #LessonsList.DataContext.OpenLessonCommand}"
                                         CommandParameter="{Binding Id}">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <Border Width="24" Height="24" CornerRadius="8"
+                                    <Grid ColumnDefinitions="Auto,Auto,*">
+                                        <Border Width="24" Height="24" CornerRadius="8" Margin="0,0,10,0"
                                                 Background="{DynamicResource AccentSoft}">
                                             <TextBlock Text="{Binding Order}" FontSize="11" FontWeight="Bold"
                                                        Foreground="{DynamicResource AccentText}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
-                                        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}"
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}"
                                                    VerticalAlignment="Center" TextWrapping="Wrap" />
-                                    </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+                                            <Border Classes="pill" IsVisible="{Binding IsCurrent}">
+                                                <TextBlock Text="Сейчас" FontSize="10" Foreground="{DynamicResource AccentText}"
+                                                           FontWeight="SemiBold" />
+                                            </Border>
+                                            <Border Classes="badge badgeSuccess" IsVisible="{Binding IsCompleted}">
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <Path Data="{x:Static ctrl:VectorIcons.Check}" Classes="glyph"
+                                                          Stroke="{DynamicResource Success}" Width="10" Height="10"
+                                                          Stretch="Uniform" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Пройден" FontSize="10" Foreground="{DynamicResource Success}"
+                                                               FontWeight="SemiBold" />
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

@@ -33,6 +33,19 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string _syncMessage = string.Empty;
     [ObservableProperty] private bool _isSyncing;
 
+    // ---- Диагностика сервера ----
+    [ObservableProperty] private string _serverVersion = string.Empty;
+    [ObservableProperty] private string _serverUptime = string.Empty;
+    [ObservableProperty] private string _serverStartedAt = string.Empty;
+    [ObservableProperty] private string _serverDatabaseSize = string.Empty;
+    [ObservableProperty] private int _serverStudents;
+    [ObservableProperty] private int _serverTeachers;
+    [ObservableProperty] private int _serverNewUsers;
+    [ObservableProperty] private string _serverDiscoveryInfo = string.Empty;
+    [ObservableProperty] private string _lastCheckedLabel = "Ещё не проверялся";
+    [ObservableProperty] private string _backupMessage = string.Empty;
+    [ObservableProperty] private bool _isBackingUp;
+
     private bool _syncingAccent;
 
     public string[] ThemeModes { get; } = { "Dark", "Light", "System" };
@@ -63,6 +76,35 @@ public partial class SettingsViewModel : ViewModelBase
 
     public string ServerModeLabel => UseServer ? "Сервер включён" : "Только этот компьютер";
     public bool HasSyncMessage => !string.IsNullOrWhiteSpace(SyncMessage);
+    public bool HasBackupMessage => !string.IsNullOrWhiteSpace(BackupMessage);
+    public bool HasServerDetails => IsServerOnline && !string.IsNullOrWhiteSpace(ServerVersion);
+
+    public string ServerVersionLabel => string.IsNullOrWhiteSpace(ServerVersion) ? "—" : $"v{ServerVersion}";
+    public string ServerUptimeLabel => string.IsNullOrWhiteSpace(ServerUptime) ? "—" : ServerUptime;
+    public string ServerDatabaseSizeLabel => string.IsNullOrWhiteSpace(ServerDatabaseSize) ? "—" : ServerDatabaseSize;
+    public string ServerUsersBreakdown => HasServerDetails
+        ? $"Учеников: {ServerStudents} · преподавателей: {ServerTeachers} · новых за 7 дней: {ServerNewUsers}"
+        : "Данные появятся после успешной проверки сервера.";
+
+    public string BackupDirectory => ResolveBackupDirectory();
+
+    private static string ResolveBackupDirectory()
+    {
+        var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        if (string.IsNullOrWhiteSpace(docs))
+            docs = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (string.IsNullOrWhiteSpace(docs))
+            docs = AppContext.BaseDirectory;
+        return Path.Combine(docs, "SkillUp Backups");
+    }
+
+    private static string FormatBytes(long bytes)
+    {
+        if (bytes <= 0) return "0 Б";
+        if (bytes < 1024) return $"{bytes} Б";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:0.#} КБ";
+        return $"{bytes / (1024.0 * 1024):0.##} МБ";
+    }
 
     public SettingsViewModel()
     {
@@ -254,15 +296,64 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Скачать резервную копию базы сервера в «Документы\SkillUp Backups».</summary>
+    [RelayCommand]
+    private void DownloadBackup()
+    {
+        if (IsBackingUp) return;
+        PersistServerSettings();
+
+        IsBackingUp = true;
+        BackupMessage = "Создаю резервную копию на сервере...";
+        try
+        {
+            var (path, error) = ApiClient.Instance.DownloadBackup(BackupDirectory);
+            if (path is not null)
+            {
+                var info = new FileInfo(path);
+                BackupMessage = $"Резервная копия сохранена: {path} ({FormatBytes(info.Length)}).";
+            }
+            else
+            {
+                BackupMessage = error ?? "Не удалось скачать резервную копию.";
+            }
+        }
+        catch (Exception ex)
+        {
+            BackupMessage = $"Ошибка резервного копирования: {ex.Message}";
+        }
+        finally
+        {
+            IsBackingUp = false;
+        }
+    }
+
+    partial void OnIsBackingUpChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanDownloadBackup));
+        DownloadBackupCommand.NotifyCanExecuteChanged();
+    }
+
+    public bool CanDownloadBackup => !IsBackingUp && UseServer;
+
+    partial void OnUseServerChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ServerModeLabel));
+        OnPropertyChanged(nameof(CanDownloadBackup));
+        DownloadBackupCommand.NotifyCanExecuteChanged();
+    }
+
     /// <summary>Проверить доступность сервера. Вызывается при открытии страницы настроек.</summary>
     public void RefreshServerStatus()
     {
+        LastCheckedLabel = $"Проверено: {DateTime.Now:HH:mm:ss}";
+
         if (!UseServer)
         {
             IsServerOnline = false;
             ServerUserCount = 0;
             ServerStatusText = "Сервер отключён";
-            OnPropertyChanged(nameof(ServerStatusBrush));
+            ClearServerDetails();
             return;
         }
 
@@ -271,17 +362,80 @@ public partial class SettingsViewModel : ViewModelBase
         {
             IsServerOnline = true;
             ServerUserCount = health.Data.Users;
-            ServerStatusText = $"Онлайн · пользователей: {health.Data.Users}";
+            ServerVersion = health.Data.Version;
+            ServerStatusText = string.IsNullOrWhiteSpace(health.Data.Version)
+                ? $"Онлайн · пользователей: {health.Data.Users}"
+                : $"Онлайн · v{health.Data.Version} · пользователей: {health.Data.Users}";
+
+            var status = ApiClient.Instance.Status();
+            if (status.Ok && status.Data is not null)
+            {
+                var s = status.Data;
+                ServerVersion = string.IsNullOrWhiteSpace(s.Version) ? ServerVersion : s.Version;
+                ServerUptime = s.Uptime;
+                ServerStartedAt = s.StartedAt == default
+                    ? string.Empty
+                    : $"Запущен: {s.StartedAt.ToLocalTime():dd.MM.yyyy HH:mm}";
+                ServerDatabaseSize = FormatBytes(s.DatabaseSizeBytes);
+                ServerStudents = s.Students;
+                ServerTeachers = s.Teachers;
+                ServerNewUsers = s.NewUsersLast7Days;
+                ServerUserCount = s.Users;
+                ServerDiscoveryInfo = s.DiscoveryPort > 0
+                    ? $"Автопоиск в сети: UDP {s.DiscoveryPort} · HTTP-порт {s.HttpPort}"
+                    : string.Empty;
+                ServerStatusText = $"Онлайн · v{ServerVersion} · пользователей: {s.Users}";
+            }
+            else
+            {
+                ServerUptime = string.Empty;
+                ServerStartedAt = string.Empty;
+                ServerDatabaseSize = string.Empty;
+                ServerDiscoveryInfo = string.Empty;
+            }
         }
         else
         {
             IsServerOnline = false;
             ServerUserCount = 0;
+            ServerVersion = string.Empty;
+            ClearServerDetails();
             ServerStatusText = health.Error ?? "Сервер недоступен";
         }
 
-        OnPropertyChanged(nameof(ServerStatusBrush));
+        OnPropertyChanged(nameof(HasServerDetails));
+        OnPropertyChanged(nameof(ServerVersionLabel));
+        OnPropertyChanged(nameof(ServerUptimeLabel));
+        OnPropertyChanged(nameof(ServerDatabaseSizeLabel));
+        OnPropertyChanged(nameof(ServerUsersBreakdown));
     }
+
+    private void ClearServerDetails()
+    {
+        ServerVersion = string.Empty;
+        ServerUptime = string.Empty;
+        ServerStartedAt = string.Empty;
+        ServerDatabaseSize = string.Empty;
+        ServerDiscoveryInfo = string.Empty;
+        ServerStudents = 0;
+        ServerTeachers = 0;
+        ServerNewUsers = 0;
+    }
+
+    partial void OnServerVersionChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasServerDetails));
+        OnPropertyChanged(nameof(ServerVersionLabel));
+    }
+
+    partial void OnServerUptimeChanged(string value) => OnPropertyChanged(nameof(ServerUptimeLabel));
+    partial void OnServerDatabaseSizeChanged(string value) => OnPropertyChanged(nameof(ServerDatabaseSizeLabel));
+
+    partial void OnServerTeachersChanged(int value) => OnPropertyChanged(nameof(ServerUsersBreakdown));
+    partial void OnServerStudentsChanged(int value) => OnPropertyChanged(nameof(ServerUsersBreakdown));
+    partial void OnServerNewUsersChanged(int value) => OnPropertyChanged(nameof(ServerUsersBreakdown));
+
+    partial void OnBackupMessageChanged(string value) => OnPropertyChanged(nameof(HasBackupMessage));
 
     private void PersistServerSettings()
     {
@@ -295,9 +449,11 @@ public partial class SettingsViewModel : ViewModelBase
 
     partial void OnFontScaleChanged(double value) => OnPropertyChanged(nameof(FontScaleLabel));
 
-    partial void OnIsServerOnlineChanged(bool value) => OnPropertyChanged(nameof(ServerStatusBrush));
-
-    partial void OnUseServerChanged(bool value) => OnPropertyChanged(nameof(ServerModeLabel));
+    partial void OnIsServerOnlineChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ServerStatusBrush));
+        OnPropertyChanged(nameof(HasServerDetails));
+    }
 
     partial void OnSyncMessageChanged(string value) => OnPropertyChanged(nameof(HasSyncMessage));
 }

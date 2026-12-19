@@ -51,6 +51,20 @@ public sealed class DashboardService
         double averageScore = ScalarDouble(conn,
             "SELECT COALESCE(AVG(Percent),0) FROM TestResults WHERE UserId = $u", userId);
 
+        // Активность за последние 7 дней (для блока «Активность» на главной).
+        int lessonsLast7Days = Scalar(conn, """
+            SELECT COUNT(*) FROM Progress p
+            JOIN Lessons l ON l.Id = p.LessonId
+            JOIN Enrollments e ON e.CourseId = l.CourseId AND e.UserId = p.UserId
+            WHERE p.UserId = $u AND p.Completed = 1
+              AND p.CompletedAt IS NOT NULL
+              AND p.CompletedAt >= datetime('now', '-7 days')
+            """, userId);
+        int testsLast7Days = Scalar(conn, """
+            SELECT COUNT(*) FROM TestResults
+            WHERE UserId = $u AND TakenAt >= datetime('now', '-7 days')
+            """, userId);
+
         // Достижения (таблица UserAchievements; выдача — этап 6).
         int achievementsEarned = Scalar(conn,
             "SELECT COUNT(*) FROM UserAchievements WHERE UserId = $u", userId);
@@ -71,6 +85,8 @@ public sealed class DashboardService
             AverageScore = Math.Round(averageScore, 0),
             AchievementsEarned = achievementsEarned,
             AchievementsTotal = achievementsTotal,
+            LessonsLast7Days = lessonsLast7Days,
+            TestsLast7Days = testsLast7Days,
         };
     }
 
@@ -84,6 +100,8 @@ public sealed class DashboardService
             if (!item.IsEnrolled) continue;
 
             var p = _progress.GetCourseProgress(userId, item.Course.Id);
+            var completedIds = _progress.GetCompletedLessonIds(userId, item.Course.Id);
+            var nextLesson = _catalog.GetLessons(item.Course.Id).FirstOrDefault(l => !completedIds.Contains(l.Id));
             result.Add(new DashboardCourse
             {
                 CourseId = item.Course.Id,
@@ -94,6 +112,8 @@ public sealed class DashboardService
                 CompletedLessons = p.Completed,
                 TotalLessons = p.Total,
                 ProgressPercent = p.Percent,
+                NextLessonId = nextLesson?.Id ?? 0,
+                NextLessonTitle = nextLesson?.Title ?? string.Empty,
             });
         }
 
@@ -136,6 +156,8 @@ public class DashboardStats
     public double AverageScore { get; set; }
     public int AchievementsEarned { get; set; }
     public int AchievementsTotal { get; set; }
+    public int LessonsLast7Days { get; set; }
+    public int TestsLast7Days { get; set; }
 }
 
 /// <summary>Карточка записанного курса для главной.</summary>
@@ -149,4 +171,12 @@ public class DashboardCourse
     public int CompletedLessons { get; set; }
     public int TotalLessons { get; set; }
     public double ProgressPercent { get; set; }
+    public int NextLessonId { get; set; }
+    public string NextLessonTitle { get; set; } = string.Empty;
+
+    public bool HasNextLesson => NextLessonId > 0;
+    public bool IsFinished => ProgressPercent >= 100;
+    public string NextLessonLabel => HasNextLesson
+        ? $"Далее: {NextLessonTitle}"
+        : IsFinished ? "Курс полностью пройден" : "Уроки ещё не добавлены";
 }

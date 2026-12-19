@@ -67,8 +67,25 @@ public partial class TeacherDashboardViewModel : ViewModelBase
 
     public QuestionType[] QuestionTypes { get; } = { QuestionType.SingleChoice, QuestionType.MultipleChoice, QuestionType.Text };
 
+    [ObservableProperty] private CourseStats _courseStats = new();
+    [ObservableProperty] private string _courseAnalyticsSummary = "Выберите курс, чтобы увидеть аналитику.";
+
     public bool HasSelectedCourse => SelectedCourse is not null;
     public bool HasSelectedTest => SelectedTestId != 0;
+    public bool HasLessons => Lessons.Count > 0;
+    public bool HasTests => Tests.Count > 0;
+    public bool HasEnrolledStudents => EnrolledStudents.Count > 0;
+    public bool HasResults => Results.Count > 0;
+    public bool HasCourseStats => HasSelectedCourse && CourseStats is not null;
+
+    public int TestAttemptsCount => Results.Count;
+    public int TestPassedCount => Results.Count(r => r.Passed);
+    public int TestFailedCount => Results.Count(r => !r.Passed);
+    public string TestAverageLabel => Results.Count == 0 ? "—" : $"{Results.Average(r => r.Percent):0}%";
+    public string TestBestLabel => Results.Count == 0 ? "—" : $"{Results.Max(r => r.Percent):0}%";
+    public string TestResultsSummary => Results.Count == 0
+        ? "Пока никто не проходил этот тест."
+        : $"Попыток: {TestAttemptsCount} · сдано: {TestPassedCount} · не сдано: {TestFailedCount} · средний результат: {TestAverageLabel} · лучший: {TestBestLabel}";
 
     public TeacherDashboardViewModel()
     {
@@ -124,6 +141,7 @@ public partial class TeacherDashboardViewModel : ViewModelBase
         {
             SelectedTestId = 0;
             ClearTestEditor();
+            UpdateAnalytics();
             return;
         }
 
@@ -141,6 +159,47 @@ public partial class TeacherDashboardViewModel : ViewModelBase
         }
 
         LoadSelectedTestEditor();
+        UpdateAnalytics();
+    }
+
+    /// <summary>Пересчитать сводку по выбранному курсу и тесту.</summary>
+    private void UpdateAnalytics()
+    {
+        if (SelectedCourse is null)
+        {
+            CourseStats = new CourseStats();
+            CourseAnalyticsSummary = "Выберите курс, чтобы увидеть аналитику.";
+        }
+        else
+        {
+            try
+            {
+                CourseStats = _teacher.GetCourseStats(SelectedCourse.Id);
+                CourseAnalyticsSummary = $"«{SelectedCourse.Title}» · {CourseStats.ContentLabel}";
+            }
+            catch
+            {
+                CourseStats = new CourseStats();
+                CourseAnalyticsSummary = "Не удалось рассчитать аналитику курса.";
+            }
+        }
+
+        RaiseDerived();
+    }
+
+    private void RaiseDerived()
+    {
+        OnPropertyChanged(nameof(HasLessons));
+        OnPropertyChanged(nameof(HasTests));
+        OnPropertyChanged(nameof(HasEnrolledStudents));
+        OnPropertyChanged(nameof(HasResults));
+        OnPropertyChanged(nameof(HasCourseStats));
+        OnPropertyChanged(nameof(TestAttemptsCount));
+        OnPropertyChanged(nameof(TestPassedCount));
+        OnPropertyChanged(nameof(TestFailedCount));
+        OnPropertyChanged(nameof(TestAverageLabel));
+        OnPropertyChanged(nameof(TestBestLabel));
+        OnPropertyChanged(nameof(TestResultsSummary));
     }
 
     private void ClearTestEditor()
@@ -229,6 +288,29 @@ public partial class TeacherDashboardViewModel : ViewModelBase
         catch (Exception ex) { ErrorMessage = ex.Message; }
     }
 
+    /// <summary>Создать копию выбранного курса со всеми уроками, тестами и вопросами.</summary>
+    [RelayCommand]
+    private void DuplicateCourse()
+    {
+        if (!RequireTeacher() || SelectedCourse is null) return;
+        try
+        {
+            var sourceId = SelectedCourse.Id;
+            var newId = _teacher.DuplicateCourse(sourceId);
+            if (newId == 0) { ErrorMessage = "Не удалось найти курс для копирования."; return; }
+            StatusMessage = "Курс скопирован вместе с уроками, тестами и вопросами.";
+            Load();
+            var copy = Courses.FirstOrDefault(c => c.Id == newId);
+            if (copy is not null)
+            {
+                SelectedCourse = copy;
+                SelectedTestId = 0;
+                ReloadSelected();
+            }
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
     // ---------- уроки / материалы ----------
 
     [RelayCommand]
@@ -267,6 +349,43 @@ public partial class TeacherDashboardViewModel : ViewModelBase
             _teacher.DeleteLesson(lesson.Id);
             if (EditTestLessonId == lesson.Id) EditTestLessonId = null;
             StatusMessage = "Урок удалён.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
+    [RelayCommand]
+    private void DuplicateLesson(Lesson lesson)
+    {
+        if (!RequireTeacher() || lesson is null) return;
+        try
+        {
+            _teacher.DuplicateLesson(lesson.Id);
+            StatusMessage = "Урок скопирован.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
+    [RelayCommand]
+    private void MoveLessonUp(Lesson lesson)
+    {
+        if (!RequireTeacher() || lesson is null) return;
+        try
+        {
+            StatusMessage = _teacher.MoveLesson(lesson.Id, -1) ? "Урок перемещён выше." : "Урок уже первый.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
+    [RelayCommand]
+    private void MoveLessonDown(Lesson lesson)
+    {
+        if (!RequireTeacher() || lesson is null) return;
+        try
+        {
+            StatusMessage = _teacher.MoveLesson(lesson.Id, 1) ? "Урок перемещён ниже." : "Урок уже последний.";
             ReloadSelected();
         }
         catch (Exception ex) { ErrorMessage = ex.Message; }
@@ -319,6 +438,22 @@ public partial class TeacherDashboardViewModel : ViewModelBase
             _teacher.DeleteTest(SelectedTestId);
             SelectedTestId = 0;
             StatusMessage = "Тест и его результаты удалены.";
+            ReloadSelected();
+        }
+        catch (Exception ex) { ErrorMessage = ex.Message; }
+    }
+
+    /// <summary>Создать копию выбранного теста вместе с вопросами.</summary>
+    [RelayCommand]
+    private void DuplicateTest()
+    {
+        if (!RequireTeacher() || SelectedTestId == 0) return;
+        try
+        {
+            var newId = _teacher.DuplicateTest(SelectedTestId);
+            if (newId == 0) { ErrorMessage = "Не удалось найти тест для копирования."; return; }
+            SelectedTestId = newId;
+            StatusMessage = "Тест скопирован вместе с вопросами.";
             ReloadSelected();
         }
         catch (Exception ex) { ErrorMessage = ex.Message; }
@@ -385,8 +520,19 @@ public partial class TeacherDashboardViewModel : ViewModelBase
 
     [RelayCommand] private void Refresh() => Load();
 
-    partial void OnSelectedCourseChanged(Course? value) => OnPropertyChanged(nameof(HasSelectedCourse));
-    partial void OnSelectedTestIdChanged(int value) => OnPropertyChanged(nameof(HasSelectedTest));
+    partial void OnSelectedCourseChanged(Course? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedCourse));
+        OnPropertyChanged(nameof(HasCourseStats));
+    }
+
+    partial void OnSelectedTestIdChanged(int value)
+    {
+        OnPropertyChanged(nameof(HasSelectedTest));
+        RaiseDerived();
+    }
+
+    partial void OnCourseStatsChanged(CourseStats value) => RaiseDerived();
 
     private bool RequireTeacher()
     {

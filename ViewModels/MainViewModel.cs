@@ -188,6 +188,7 @@ public partial class MainViewModel : ViewModelBase
         switch (value.Page)
         {
             case DashboardViewModel dashboard: dashboard.Load(); break;
+            case CatalogViewModel catalog: catalog.Load(); break;
             case MyLearningViewModel myLearning: myLearning.Load(); break;
             case ProfileViewModel profile: profile.Load(); break;
             case SubjectsViewModel subjects: subjects.Load(); break;

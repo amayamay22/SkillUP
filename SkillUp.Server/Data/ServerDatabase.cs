@@ -218,6 +218,92 @@ public sealed class ServerDatabase
         return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
+    /// <summary>Сводка по пользователям для /api/status и /api/admin/stats.</summary>
+    public ServerUserStats GetUserStats()
+    {
+        using var conn = OpenConnection();
+        int total = 0, teachers = 0, students = 0, recent = 0;
+
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = """
+                SELECT COUNT(*),
+                       COALESCE(SUM(CASE WHEN Role = 1 THEN 1 ELSE 0 END), 0),
+                       COALESCE(SUM(CASE WHEN Role = 0 THEN 1 ELSE 0 END), 0)
+                FROM Users
+                """;
+            using var r = cmd.ExecuteReader();
+            if (r.Read())
+            {
+                total = r.GetInt32(0);
+                teachers = r.GetInt32(1);
+                students = r.GetInt32(2);
+            }
+        }
+
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "SELECT COUNT(*) FROM Users WHERE CreatedAt >= $cutoff";
+            cmd.Parameters.AddWithValue("$cutoff", ToDbDate(DateTime.UtcNow.AddDays(-7)));
+            recent = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+        }
+
+        return new ServerUserStats(total, students, teachers, recent);
+    }
+
+    /// <summary>Размер файла базы в байтах (по страницам SQLite, включая журнал WAL).</summary>
+    public long GetDatabaseSizeBytes()
+    {
+        try
+        {
+            using var conn = OpenConnection();
+            long pages = 0, pageSize = 0;
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "PRAGMA page_count;";
+                pages = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+            }
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "PRAGMA page_size;";
+                pageSize = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+            }
+            return Math.Max(0, pages * pageSize);
+        }
+        catch
+        {
+            try
+            {
+                return File.Exists(_dbPath) ? new FileInfo(_dbPath).Length : 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+    }
+
+    /// <summary>Согласованная резервная копия базы (через SQLite Backup API) в виде байтов.</summary>
+    public byte[] CreateBackup()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), $"skillup-backup-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var source = OpenConnection())
+            using (var destination = new SqliteConnection($"Data Source={temp};Pooling=False"))
+            {
+                destination.Open();
+                source.BackupDatabase(destination);
+            }
+
+            return File.ReadAllBytes(temp);
+        }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { /* временный файл */ }
+        }
+    }
+
     public bool Delete(int id)
     {
         using var conn = OpenConnection();
@@ -314,3 +400,6 @@ public sealed class ServerDatabase
             ? parsed.ToUniversalTime()
             : DateTime.UtcNow;
 }
+
+/// <summary>Краткая статистика пользователей центрального сервера.</summary>
+public sealed record ServerUserStats(int Total, int Students, int Teachers, int NewLast7Days);

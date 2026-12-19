@@ -23,6 +23,24 @@ public sealed class ProgressService
         return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
     }
 
+    /// <summary>Множество Id уроков курса, отмеченных пользователем как пройденные.</summary>
+    public HashSet<int> GetCompletedLessonIds(int userId, int courseId)
+    {
+        var result = new HashSet<int>();
+        using var conn = _db.OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            SELECT p.LessonId FROM Progress p JOIN Lessons l ON l.Id = p.LessonId
+            WHERE p.UserId = $u AND p.Completed = 1 AND l.CourseId = $c
+            """;
+        cmd.Parameters.AddWithValue("$u", userId);
+        cmd.Parameters.AddWithValue("$c", courseId);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+            result.Add(reader.GetInt32(0));
+        return result;
+    }
+
     /// <summary>Прогресс по курсу: пройдено, всего, процент.</summary>
     public (int Completed, int Total, double Percent) GetCourseProgress(int userId, int courseId)
     {
